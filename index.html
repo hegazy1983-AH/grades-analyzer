@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>محلل درجات الطلاب</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{--bg:#f4f6f8;--card:#fff;--ink:#14213d;--mut:#64748b;--line:#e2e8f0;--ac:#0e7c86;--am:#f59e0b}
+body.dk{--bg:#0f172a;--card:#1e293b;--ink:#e2e8f0;--mut:#94a3b8;--line:#334155}
+*{box-sizing:border-box}
+body{margin:0;font-family:Cairo,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:linear-gradient(120deg,#14213d,#0e7c86);color:#fff;padding:18px 24px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+header h1{margin:0;font-size:24px;font-weight:800}header p{margin:2px 0 0;opacity:.8;font-size:13px}
+main{max-width:1200px;margin:auto;padding:18px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+button,select,input{font-family:inherit;font-size:14px}
+button{background:var(--ac);color:#fff;border:0;border-radius:8px;padding:8px 14px;cursor:pointer;font-weight:600}
+button.g{background:transparent;color:inherit;border:1px solid currentColor}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--am);outline-offset:2px}
+select,input[type=number],input[type=text]{padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+#drop{border:2px dashed var(--ac);border-radius:12px;padding:28px;text-align:center;cursor:pointer}
+#drop.on{background:rgba(14,124,134,.1)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.tabs button{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.tabs button.on{background:var(--ink);color:var(--bg)}
+.grid{display:grid;gap:14px}.g2{grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-bottom:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
+.card small{color:var(--mut);display:block}.card b{font-size:24px}
+.ch{height:300px;position:relative}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:7px 9px;text-align:center;border-bottom:1px solid var(--line)}
+th{background:var(--bg);font-weight:700}
+.wrap{overflow-x:auto}
+h3{margin:0 0 10px;font-size:17px}
+.chk label{display:inline-flex;gap:5px;align-items:center;padding:5px 10px;border:1px solid var(--line);border-radius:20px;margin:3px;cursor:pointer}
+.hide{display:none}
+/* التقارير */
+#rpbox{position:fixed;left:-9999px;top:0}
+.rp{width:794px;background:#fff;color:#14213d;font-family:Cairo,sans-serif;direction:rtl;padding:0 0 24px}
+.rh{background:linear-gradient(120deg,#14213d,#0e7c86);color:#fff;padding:26px 32px;display:flex;justify-content:space-between;align-items:center;border-bottom:6px solid #f59e0b}
+.rh h1{margin:0;font-size:26px}.rh p{margin:4px 0 0;opacity:.85}.rd{text-align:left;font-size:13px;opacity:.9}
+.rb{padding:18px 32px}
+.rcs{display:flex;gap:10px;margin-bottom:16px}
+.rc{flex:1;border-radius:10px;padding:10px;color:#fff;text-align:center}.rc small{display:block;opacity:.9;font-size:12px}.rc b{font-size:22px}
+.rp h2{font-size:16px;margin:14px 0 8px;padding-right:10px;border-right:5px solid #f59e0b;color:#0e7c86}
+.rp table{font-size:13px}.rp th{background:#14213d;color:#fff}.rp tr:nth-child(even) td{background:#f1f5f9}
+.bd{color:#fff;border-radius:12px;padding:2px 10px;font-size:12px;display:inline-block}
+.bar{background:#e2e8f0;border-radius:6px;height:10px;width:100px;display:inline-block;vertical-align:middle;overflow:hidden}.bar i{display:block;height:100%}
+.two{display:flex;gap:14px}.two>*{flex:1}.rp img{width:100%}
+.rh .ti{display:flex;align-items:center;gap:16px}.rp img.lg{width:68px;height:68px;object-fit:contain;background:#fff;border-radius:12px;padding:5px}
+.rf{text-align:center;color:#64748b;font-size:11px;margin-top:14px}
+</style>
+</head>
+<body>
+<header>
+<div><h1>📊 محلل درجات الطلاب</h1><p>ارفع ملف الدرجات واحصل على تحليلات ومقارنات وتقارير PDF — البيانات تبقى على جهازك</p></div>
+<button class="g" id="dk" style="color:#fff">🌙 الوضع الداكن</button>
+</header>
+<main>
+<section class="box">
+<div id="drop" tabindex="0">📁 اسحب ملف Excel أو CSV هنا، أو اضغط للاختيار<input type="file" id="file" accept=".xlsx,.xls,.csv" class="hide"></div>
+<div class="row" style="margin-top:12px">
+<button id="tpl">⬇ تحميل نموذج Excel</button><button id="demo" class="g" style="color:var(--ac)">تجربة ببيانات تجريبية</button>
+<label>الدرجة العظمى للمادة <input type="number" id="max" value="100" min="1" style="width:80px"></label>
+<label>حد النجاح % <input type="number" id="pass" value="50" style="width:70px"></label>
+<label>حد "يحتاج دعم" % <input type="number" id="sup" value="60" style="width:70px"></label>
+<label>اسم المدرسة <input type="text" id="school" placeholder="اختياري"></label>
+<label>شعار المدرسة <input type="file" id="logo" accept="image/*"></label><img id="lp" alt="الشعار" style="height:40px;display:none;border-radius:6px"><button class="g" id="nl" style="color:var(--mut)">حذف الشعار</button>
+</div>
+<p style="color:var(--mut);margin:10px 0 0;font-size:13px">ترتيب الأعمدة في الملف: رقم الهوية، اسم الطالب، الفصل، ثم درجات المواد.</p>
+</section>
+<div id="app" class="hide">
+<div class="tabs" id="tabs"><button data-t="t1" class="on">لوحة التحليل</button><button data-t="t2">مقارنة الفصول</button><button data-t="t3">الطلاب</button><button data-t="t4">التقارير</button></div>
+
+<div id="t1" class="tp">
+<div class="row" style="margin-bottom:12px"><b>الفصل:</b><select id="fc"></select></div>
+<div class="cards" id="cards"></div>
+<div class="grid g2">
+<div class="box"><h3>توزيع الدرجات (مدرج تكراري)</h3><div class="ch"><canvas id="c1"></canvas></div></div>
+<div class="box"><h3>توزيع التقديرات</h3><div class="ch"><canvas id="c2"></canvas></div></div>
+<div class="box"><h3>متوسط كل مادة</h3><div class="ch"><canvas id="c3"></canvas></div></div>
+<div class="box"><h3>رادار المواد</h3><div class="ch"><canvas id="c4"></canvas></div></div>
+<div class="box"><h3>🏆 الأوائل</h3><div class="wrap" id="top"></div></div>
+<div class="box"><h3>⚠ يحتاجون دعم</h3><div class="wrap" id="sp"></div></div>
+</div></div>
+
+<div id="t2" class="tp hide">
+<div class="box"><h3>اختر حتى 4 فصول للمقارنة</h3><div class="chk" id="cc"></div></div>
+<div class="grid g2">
+<div class="box"><h3>المواد: فصل مقابل فصل</h3><div class="ch"><canvas id="m1"></canvas></div></div>
+<div class="box"><h3>الرادار المقارن</h3><div class="ch"><canvas id="m2"></canvas></div></div></div>
+<div class="box"><h3>جدول المقارنة</h3><div class="wrap" id="mt"></div></div>
+</div>
+
+<div id="t3" class="tp hide">
+<div class="box"><div class="row"><b>الطالب:</b><select id="ss" style="min-width:220px"></select><span style="color:var(--mut)">(حسب الفصل المختار في لوحة التحليل)</span></div></div>
+<div class="grid g2"><div class="box"><h3>الطالب مقابل متوسط الفصل</h3><div class="ch"><canvas id="s1"></canvas></div></div>
+<div class="box"><h3>تفاصيل الطالب</h3><div class="wrap" id="sd"></div></div></div>
+<div class="box"><h3>خريطة حرارية (طلاب × مواد)</h3><div class="wrap" id="hm"></div></div>
+</div>
+
+<div id="t4" class="tp hide">
+<div class="grid g2">
+<div class="box"><h3>تقرير الفصل</h3><p style="color:var(--mut)">PDF ملون للفصل المختار في لوحة التحليل.</p><button id="r1">📄 تقرير الفصل PDF</button></div>
+<div class="box"><h3>تقرير المقارنة</h3><p style="color:var(--mut)">للفصول المختارة في تبويب المقارنة.</p><button id="r2">📄 تقرير المقارنة PDF</button></div>
+<div class="box"><h3>تقرير طالب</h3><p style="color:var(--mut)">للطالب المختار في تبويب الطلاب.</p><button id="r3">📄 تقرير الطالب PDF</button></div>
+<div class="box"><h3>تقارير كل طلاب الفصل</h3><p style="color:var(--mut)">ملف واحد، صفحة لكل طالب.</p><button id="r4">📄 تقارير الفصل كاملة</button></div>
+<div class="box"><h3>تصدير إلى Excel</h3><p style="color:var(--mut)">الدرجات والنسب والتقدير والترتيب.</p><button id="r5">⬇ تصدير Excel</button></div>
+</div>
+<p id="msg" style="color:var(--ac);font-weight:700"></p>
+</div>
+</div>
+</main>
+<div id="rpbox"></div>
+<script>
+const $=s=>document.querySelector(s),C=['#0e7c86','#f59e0b','#e4572e','#4f46e5','#10b981','#8b5cf6'];
+let D=null,ch={},MAX=100,PASS=50,SUP=60;
+const GN=['ممتاز','جيد جداً','جيد','مقبول','راسب'],GC=['#10b981','#0e7c86','#4f46e5','#f59e0b','#e4572e'];
+const G=p=>p>=90?0:p>=80?1:p>=65?2:p>=PASS?3:4;
+const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
+const sdv=a=>{const m=avg(a);return Math.sqrt(avg(a.map(x=>(x-m)**2)))};
+const med=a=>{const s=[...a].sort((x,y)=>x-y),n=s.length;return n?n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2:0};
+const f=n=>(+n).toFixed(1);
+Chart.defaults.font.family='Cairo';
+
+// ---------- البيانات ----------
+function parse(aoa){
+ aoa=aoa.filter(r=>r&&r.length);const h=aoa[0].map(x=>String(x??'').trim());
+ const ix=h.findIndex(x=>/هوية|هويه|id|رقم/i.test(x)),ni=h.findIndex((x,i)=>i!==ix&&/اسم|name/i.test(x)),N=ni>=0?ni:(ix===0?1:0),
+  ci=h.findIndex((x,i)=>i!==ix&&i!==N&&/فصل|class|شعبة|section/i.test(x)),subs=[];
+ h.forEach((x,i)=>{if(i!==ix&&i!==N&&i!==ci&&x){const v=aoa.slice(1).map(r=>r[i]).filter(z=>z!==''&&z!=null);
+  if(v.length&&v.filter(z=>!isNaN(+z)).length/v.length>.7)subs.push({n:x,i})}});
+ const rows=aoa.slice(1).filter(r=>r[N]).map(r=>({id:ix>=0?String(r[ix]).trim():'',name:String(r[N]),cls:ci>=0?String(r[ci]):'الكل',
+  s:Object.fromEntries(subs.map(u=>[u.n,r[u.i]===''||r[u.i]==null||isNaN(+r[u.i])?null:+r[u.i]]))}));
+ if(!rows.length||!subs.length){alert('لم أجد درجات. تأكد أن العمود الأول للأسماء وباقي الأعمدة درجات.');return}
+ D={rows,subs:subs.map(u=>u.n),cls:[...new Set(rows.map(r=>r.cls))]};
+ const mx=Math.max(...rows.flatMap(r=>Object.values(r.s).filter(v=>v!=null)));
+ MAX=mx<=10?10:mx<=20?20:mx<=50?50:100;$('#max').value=MAX;
+ $('#fc').innerHTML='<option value="all">كل الفصول</option>'+D.cls.map(c=>`<option>${c}</option>`).join('');
+ $('#cc').innerHTML=D.cls.map((c,i)=>`<label><input type="checkbox" value="${c}" ${i<4?'checked':''}> ${c}</label>`).join('');
+ $('#app').classList.remove('hide');render();
+}
+function calc(){D.rows.forEach(r=>{const v=Object.values(r.s).filter(x=>x!=null);r.t=v.length?avg(v)/MAX*100:0});
+ D.cls.concat('all').forEach(c=>{rowsOf(c).sort((a,b)=>b.t-a.t).forEach((r,i)=>{if(c===r.cls||(c==='all'&&D.cls.length===1))r.rk=i+1})})}
+const rowsOf=c=>c==='all'?D.rows:D.rows.filter(r=>r.cls===c);
+const subAvg=(rows,s)=>avg(rows.map(r=>r.s[s]).filter(v=>v!=null))/MAX*100;
+function st(rows){const t=rows.map(r=>r.t);return{n:rows.length,m:avg(t),md:med(t),sd:sdv(t),mx:Math.max(...t),mn:Math.min(...t),ps:t.filter(x=>x>=PASS).length/(t.length||1)*100}}
+const gd=rows=>GN.map((_,i)=>rows.filter(r=>G(r.t)===i).length);
+function mk(id,cfg){ch[id]&&ch[id].destroy();cfg.options=Object.assign({maintainAspectRatio:false,color:getComputedStyle(document.body).color},cfg.options||{});ch[id]=new Chart($('#'+id),cfg)}
+const tc=()=>document.body.classList.contains('dk')?'#cbd5e1':'#475569';
+function sc(){Chart.defaults.color=tc();Chart.defaults.borderColor=document.body.classList.contains('dk')?'#334155':'#e2e8f0'}
+const radarOpt={scales:{r:{min:0,max:100,ticks:{stepSize:25,backdropColor:'transparent'}}}};
+const yOpt={scales:{y:{min:0,max:100}}};
+
+// ---------- العرض ----------
+function render(){calc();sc();dash();cmp();stuInit()}
+function dash(){
+ const c=$('#fc').value,rows=rowsOf(c),s=st(rows);
+ $('#cards').innerHTML=[['عدد الطلاب',s.n,C[3]],['المتوسط',f(s.m)+'%',C[0]],['الوسيط',f(s.md)+'%',C[5]],['الانحراف المعياري',f(s.sd),C[1]],['الأعلى',f(s.mx)+'%',C[4]],['الأقل',f(s.mn)+'%',C[2]],['نسبة النجاح',f(s.ps)+'%',C[4]]]
+  .map(([a,b,k])=>`<div class="card" style="border-top:4px solid ${k}"><small>${a}</small><b>${b}</b></div>`).join('');
+ const bins=Array(10).fill(0);rows.forEach(r=>bins[Math.min(9,Math.floor(r.t/10))]++);
+ mk('c1',{type:'bar',data:{labels:bins.map((_,i)=>`${i*10}-${i*10+10}`),datasets:[{label:'عدد الطلاب',data:bins,backgroundColor:C[0],borderRadius:6}]},options:{plugins:{legend:{display:false}}}});
+ mk('c2',{type:'doughnut',data:{labels:GN,datasets:[{data:gd(rows),backgroundColor:GC}]}});
+ const sa=D.subs.map(x=>subAvg(rows,x));
+ mk('c3',{type:'bar',data:{labels:D.subs,datasets:[{label:'المتوسط %',data:sa,backgroundColor:D.subs.map((_,i)=>C[i%6]),borderRadius:6}]},options:Object.assign({plugins:{legend:{display:false}}},yOpt)});
+ mk('c4',{type:'radar',data:{labels:D.subs,datasets:[{label:'المتوسط %',data:sa,backgroundColor:'rgba(14,124,134,.25)',borderColor:C[0]}]},options:radarOpt});
+ const tb=(l)=>`<table><tr><th>#</th><th>رقم الهوية</th><th>الطالب</th><th>الفصل</th><th>النسبة</th></tr>${l.map((r,i)=>`<tr><td>${i+1}</td><td>${r.id}</td><td>${r.name}</td><td>${r.cls}</td><td><b>${f(r.t)}%</b></td></tr>`).join('')||'<tr><td colspan=5>لا يوجد</td></tr>'}</table>`;
+ $('#top').innerHTML=tb([...rows].sort((a,b)=>b.t-a.t).slice(0,5));
+ $('#sp').innerHTML=tb(rows.filter(r=>r.t<SUP).sort((a,b)=>a.t-b.t).slice(0,10));
+ stuInit();
+}
+const sel=()=>[...document.querySelectorAll('#cc input:checked')].map(i=>i.value);
+function cmp(){
+ const cs=sel();const ds=cs.map((c,i)=>({label:c,data:D.subs.map(x=>subAvg(rowsOf(c),x)),backgroundColor:C[i],borderColor:C[i],borderRadius:5}));
+ mk('m1',{type:'bar',data:{labels:D.subs,datasets:ds},options:yOpt});
+ mk('m2',{type:'radar',data:{labels:D.subs,datasets:ds.map(d=>({...d,backgroundColor:d.borderColor+'33',fill:true}))},options:radarOpt});
+ $('#mt').innerHTML=cmpTable(cs);
+}
+function cmpTable(cs){
+ const S=cs.map(c=>st(rowsOf(c)));const best=Math.max(...S.map(s=>s.m));
+ return `<table><tr><th>الفصل</th><th>الطلاب</th><th>المتوسط</th><th>الوسيط</th><th>الانحراف</th><th>الأعلى</th><th>الأقل</th><th>النجاح</th></tr>`+
+ cs.map((c,i)=>{const s=S[i];return `<tr><td><b>${c}</b></td><td>${s.n}</td><td style="font-weight:700;${s.m===best?'color:#10b981':''}">${f(s.m)}%</td><td>${f(s.md)}</td><td>${f(s.sd)}</td><td>${f(s.mx)}</td><td>${f(s.mn)}</td><td>${f(s.ps)}%</td></tr>`}).join('')+'</table>';
+}
+function stuInit(){
+ const rows=rowsOf($('#fc').value);const cur=$('#ss').value;
+ $('#ss').innerHTML=rows.map((r,i)=>`<option value="${D.rows.indexOf(r)}">${r.id?r.id+' - ':''}${r.name} — ${r.cls}</option>`).join('');
+ if(cur&&[...$('#ss').options].some(o=>o.value===cur))$('#ss').value=cur;
+ stu();
+ const hc=v=>`background:hsla(${Math.max(0,Math.min(120,(v-30)*1.7))},70%,50%,.35)`;
+ $('#hm').innerHTML=`<table><tr><th>الهوية</th><th>الطالب</th>${D.subs.map(s=>`<th>${s}</th>`).join('')}<th>النسبة</th></tr>`+
+  rows.map(r=>`<tr><td>${r.id}</td><td style="text-align:right">${r.name}</td>${D.subs.map(s=>{const v=r.s[s];return v==null?'<td>-</td>':`<td style="${hc(v/MAX*100)}">${v}</td>`}).join('')}<td><b>${f(r.t)}%</b></td></tr>`).join('')+'</table>';
+}
+function stu(){
+ const r=D.rows[+$('#ss').value];if(!r)return;const cl=rowsOf(r.cls);
+ mk('s1',{type:'radar',data:{labels:D.subs,datasets:[{label:r.name,data:D.subs.map(s=>r.s[s]==null?0:r.s[s]/MAX*100),backgroundColor:'rgba(245,158,11,.3)',borderColor:C[1]},{label:'متوسط الفصل',data:D.subs.map(s=>subAvg(cl,s)),borderColor:C[0],backgroundColor:'transparent'}]},options:radarOpt});
+ $('#sd').innerHTML=stuTable(r,cl);
+}
+function badge(p){return `<span class="bd" style="background:${GC[G(p)]}">${GN[G(p)]}</span>`}
+function stuTable(r,cl){
+ return `<table><tr><th>المادة</th><th>الدرجة</th><th>النسبة</th><th>متوسط الفصل</th><th>الفرق</th><th>التقدير</th></tr>`+D.subs.map(s=>{
+  const v=r.s[s];if(v==null)return `<tr><td>${s}</td><td colspan=5>-</td></tr>`;const p=v/MAX*100,a=subAvg(cl,s),d=p-a;
+  return `<tr><td>${s}</td><td>${v}/${MAX}</td><td>${f(p)}%</td><td>${f(a)}%</td><td style="color:${d>=0?'#10b981':'#e4572e'};font-weight:700">${d>=0?'+':''}${f(d)}</td><td>${badge(p)}</td></tr>`}).join('')+'</table>';
+}
+
+// ---------- PDF ----------
+function cimg(cfg,w,h){const cv=document.createElement('canvas');cv.width=w;cv.height=h;
+ cfg.options=Object.assign({animation:false,responsive:false,devicePixelRatio:2,color:'#475569'},cfg.options||{});
+ const c=new Chart(cv,cfg);const u=cv.toDataURL('image/png');c.destroy();return u}
+const lt={scales:{y:{min:0,max:100}}};
+function head(t,s){return `<div class="rh"><div class="ti">${LOGO?`<img class="lg" src="${LOGO}">`:''}<div><h1>${t}</h1><p>${s}</p></div></div><div class="rd">${$('#school').value||'تقرير تحليل الدرجات'}<br>${new Date().toLocaleDateString('ar-EG')}</div></div>`}
+function rcards(a){return `<div class="rcs">${a.map(([l,v,k])=>`<div class="rc" style="background:${k}"><small>${l}</small><b>${v}</b></div>`).join('')}</div>`}
+function foot(){return '<div class="rf">أُنشئ بواسطة محلل درجات الطلاب</div>'}
+function mini(l){return `<table><tr><th>#</th><th>الطالب</th><th>النسبة</th></tr>${l.map((r,i)=>`<tr><td>${i+1}</td><td>${r.name}</td><td>${f(r.t)}%</td></tr>`).join('')||'<tr><td colspan=3>لا يوجد</td></tr>'}</table>`}
+function classHTML(c){
+ const rows=rowsOf(c),s=st(rows),nm=c==='all'?'كل الفصول':'الفصل '+c;
+ const sa=D.subs.map(x=>subAvg(rows,x)),Plc=Chart.defaults;
+ const i1=cimg({type:'doughnut',data:{labels:GN,datasets:[{data:gd(rows),backgroundColor:GC}]},options:{plugins:{legend:{position:'bottom'}}}},400,300);
+ const i2=cimg({type:'bar',data:{labels:D.subs,datasets:[{data:sa,backgroundColor:D.subs.map((_,i)=>C[i%6]),borderRadius:5}]},options:{...lt,plugins:{legend:{display:false}}}},400,300);
+ return `<div class="rp">${head('تقرير أداء '+nm,s.n+' طالب')}<div class="rb">`+
+ rcards([['المتوسط',f(s.m)+'%',C[0]],['الوسيط',f(s.md)+'%',C[3]],['الأعلى',f(s.mx)+'%',C[4]],['الأقل',f(s.mn)+'%',C[2]],['نسبة النجاح',f(s.ps)+'%','#14213d']])+
+ `<h2>أداء المواد</h2><table><tr><th>المادة</th><th>المتوسط</th><th></th><th>أعلى</th><th>أقل</th><th>النجاح</th></tr>`+D.subs.map((x,i)=>{
+  const v=rows.map(r=>r.s[x]).filter(z=>z!=null).map(z=>z/MAX*100);return `<tr><td>${x}</td><td><b>${f(sa[i])}%</b></td><td><span class="bar"><i style="width:${sa[i]}%;background:${C[i%6]}"></i></span></td><td>${f(Math.max(...v))}</td><td>${f(Math.min(...v))}</td><td>${f(v.filter(z=>z>=PASS).length/v.length*100)}%</td></tr>`}).join('')+
+ `</table><div class="two"><div><h2>توزيع التقديرات</h2><img src="${i1}"></div><div><h2>متوسط المواد</h2><img src="${i2}"></div></div>`+
+ `<div class="two"><div><h2>🏆 الأوائل</h2>${mini([...rows].sort((a,b)=>b.t-a.t).slice(0,5))}</div><div><h2>⚠ يحتاجون دعم</h2>${mini(rows.filter(r=>r.t<SUP).sort((a,b)=>a.t-b.t).slice(0,5))}</div></div>`+foot()+'</div></div>';
+}
+function cmpHTML(cs){
+ const ds=cs.map((c,i)=>({label:c,data:D.subs.map(x=>subAvg(rowsOf(c),x)),backgroundColor:C[i],borderColor:C[i],borderRadius:4}));
+ const i1=cimg({type:'bar',data:{labels:D.subs,datasets:ds},options:lt},700,320);
+ const i2=cimg({type:'radar',data:{labels:D.subs,datasets:ds.map(d=>({...d,backgroundColor:d.borderColor+'33'}))},options:radarOpt},700,360);
+ return `<div class="rp">${head('تقرير مقارنة الفصول',cs.join(' • '))}<div class="rb"><h2>ملخص المقارنة</h2>${cmpTable(cs)}<h2>المواد فصل مقابل فصل</h2><img src="${i1}"><h2>الرادار المقارن</h2><img src="${i2}">${foot()}</div></div>`;
+}
+function stuHTML(r){
+ const cl=rowsOf(r.cls),p=r.t,sa=D.subs.map(s=>r.s[s]==null?0:r.s[s]/MAX*100),ca=D.subs.map(s=>subAvg(cl,s));
+ const i1=cimg({type:'radar',data:{labels:D.subs,datasets:[{label:r.name,data:sa,backgroundColor:'rgba(245,158,11,.3)',borderColor:C[1]},{label:'متوسط الفصل',data:ca,borderColor:C[0],backgroundColor:'transparent'}]},options:radarOpt},700,340);
+ const ix=sa.map((v,i)=>[v,i]).sort((a,b)=>b[0]-a[0]);
+ return `<div class="rp">${head('تقرير الطالب: '+r.name,'الفصل '+r.cls+(r.id?' • رقم الهوية: '+r.id:''))}<div class="rb">`+
+ rcards([['النسبة الكلية',f(p)+'%',GC[G(p)]],['التقدير',GN[G(p)],'#14213d'],['الترتيب في الفصل',(r.rk||'-')+' من '+cl.length,C[3]],['متوسط الفصل',f(avg(cl.map(x=>x.t)))+'%',C[0]]])+
+ `<h2>تفاصيل المواد</h2>${stuTable(r,cl)}<h2>المقارنة بمتوسط الفصل</h2><img src="${i1}">`+
+ `<h2>ملاحظات</h2><p>أقوى مادة: <b style="color:#10b981">${D.subs[ix[0][1]]}</b> (${f(ix[0][0])}%) — تحتاج دعماً أكثر: <b style="color:#e4572e">${D.subs[ix[ix.length-1][1]]}</b> (${f(ix[ix.length-1][0])}%)</p>`+foot()+'</div></div>';
+}
+async function pdf(htmls,name){
+ const m=$('#msg');m.textContent='⏳ جاري إنشاء الملف...';await document.fonts.ready;
+ const box=$('#rpbox');box.innerHTML=htmls.join('');const {jsPDF}=window.jspdf,p=new jsPDF('p','mm','a4');let first=true;
+ for(const e of box.children){
+  const c=await html2canvas(e,{scale:2,backgroundColor:'#ffffff'}),h=c.height*210/c.width,u=c.toDataURL('image/jpeg',.92);
+  for(let y=0;y<h-1;y+=297){if(!first)p.addPage();first=false;p.addImage(u,'JPEG',0,-y,210,h)}
+ }
+ box.innerHTML='';p.save(name);m.textContent='✅ تم إنشاء الملف';
+}
+
+// ---------- أحداث ----------
+let LOGO='';
+try{LOGO=localStorage.getItem('logo')||'';$('#school').value=localStorage.getItem('school')||''}catch(e){}
+function showLogo(){const p=$('#lp');p.src=LOGO;p.style.display=LOGO?'':'none';$('#nl').style.display=LOGO?'':'none'}showLogo();
+$('#logo').onchange=e=>{const fl=e.target.files[0];if(!fl)return;const r=new FileReader();r.onload=ev=>{const im=new Image();im.onload=()=>{
+ const k=Math.min(1,256/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+ LOGO=c.toDataURL('image/png');try{localStorage.setItem('logo',LOGO)}catch(x){}showLogo()};im.src=ev.target.result};r.readAsDataURL(fl)};
+$('#nl').onclick=()=>{LOGO='';$('#logo').value='';try{localStorage.removeItem('logo')}catch(x){}showLogo()};
+$('#school').onchange=()=>{try{localStorage.setItem('school',$('#school').value)}catch(e){}};
+$('#r1').onclick=()=>{const c=$('#fc').value;pdf([classHTML(c)],'تقرير-الفصل-'+c+'.pdf')};
+$('#r2').onclick=()=>{const cs=sel();if(cs.length<2)return alert('اختر فصلين على الأقل في تبويب المقارنة');pdf([cmpHTML(cs)],'مقارنة-الفصول.pdf')};
+$('#r3').onclick=()=>{const r=D.rows[+$('#ss').value];pdf([stuHTML(r)],'تقرير-'+r.name+'.pdf')};
+$('#r4').onclick=()=>{const rs=rowsOf($('#fc').value);if(rs.length>60&&!confirm('العدد كبير وقد يستغرق وقتاً. متابعة؟'))return;pdf(rs.map(stuHTML),'تقارير-الطلاب.pdf')};
+$('#r5').onclick=()=>{
+ const rows=rowsOf($('#fc').value).sort((a,b)=>b.t-a.t);
+ const a=[['الترتيب','رقم الهوية','الطالب','الفصل',...D.subs,'النسبة %','التقدير'],...rows.map((r,i)=>[i+1,r.id,r.name,r.cls,...D.subs.map(s=>r.s[s]),+f(r.t),GN[G(r.t)]])];
+ const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(a),'النتائج');XLSX.writeFile(wb,'نتائج-التحليل.xlsx')};
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));
+ document.querySelectorAll('.tp').forEach(t=>t.classList.toggle('hide',t.id!==b.dataset.t))});
+$('#fc').onchange=dash;$('#ss').onchange=stu;
+$('#cc').onchange=e=>{if(sel().length>4){e.target.checked=false;alert('الحد الأقصى 4 فصول')}cmp()};
+['max','pass','sup'].forEach(id=>$('#'+id).onchange=()=>{MAX=+$('#max').value||100;PASS=+$('#pass').value;SUP=+$('#sup').value;if(D)render()});
+$('#dk').onclick=()=>{document.body.classList.toggle('dk');if(D)render()};
+const rd=file=>{const r=new FileReader();r.onload=e=>{const w=XLSX.read(e.target.result,{type:'array'});parse(XLSX.utils.sheet_to_json(w.Sheets[w.SheetNames[0]],{header:1,defval:''}))};r.readAsArrayBuffer(file)};
+$('#drop').onclick=()=>$('#file').click();
+$('#file').onchange=e=>e.target.files[0]&&rd(e.target.files[0]);
+$('#drop').ondragover=e=>{e.preventDefault();$('#drop').classList.add('on')};
+$('#drop').ondragleave=()=>$('#drop').classList.remove('on');
+$('#drop').ondrop=e=>{e.preventDefault();$('#drop').classList.remove('on');rd(e.dataTransfer.files[0])};
+$('#tpl').onclick=()=>{const wb=XLSX.utils.book_new();
+ XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['رقم الهوية','اسم الطالب','الفصل','عربي','رياضيات','علوم','إنجليزي'],['1100000001','أحمد محمد','1/أ',85,90,78,88],['1100000002','سارة علي','1/أ',92,95,89,94],['1100000003','خالد حسن','1/ب',60,55,70,65]]),'الدرجات');
+ XLSX.writeFile(wb,'نموذج-الدرجات.xlsx')};
+$('#demo').onclick=()=>{
+ let x=7;const R=()=>(x=(x*9301+49297)%233280)/233280;
+ const N=['أحمد','محمد','سارة','فاطمة','خالد','عمر','ليلى','يوسف','هنا','مصطفى','نور','إبراهيم','مريم','علي','رنا'],L=['حسن','سالم','عبدالله','منصور','يحيى','إسماعيل'];
+ const a=[['رقم الهوية','اسم الطالب','الفصل','عربي','رياضيات','علوم','إنجليزي','اجتماعيات']];
+ ['1/أ','1/ب','1/ج','1/د'].forEach((c,ci)=>{for(let i=0;i<14;i++){const b=52+ci*5+R()*30;a.push([String(1100000000+ci*100+i),N[Math.floor(R()*15)]+' '+L[Math.floor(R()*6)]+' '+(i+1),c,...Array(5).fill(0).map(()=>Math.round(Math.min(100,Math.max(20,b+(R()-.5)*30))))])}});
+ parse(a)};
+</script>
+</body>
+</html>
