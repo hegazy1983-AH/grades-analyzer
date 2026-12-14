@@ -55,13 +55,15 @@ h3{margin:0 0 10px;font-size:17px}
 .bar{background:#e2e8f0;border-radius:6px;height:10px;width:100px;display:inline-block;vertical-align:middle;overflow:hidden}.bar i{display:block;height:100%}
 .two{display:flex;gap:14px}.two>*{flex:1}.rp img{width:100%}
 .rh .ti{display:flex;align-items:center;gap:16px}.rp img.lg{width:68px;height:68px;object-fit:contain;background:#fff;border-radius:12px;padding:5px}
+.rp.en{direction:ltr}.rp.en h2{border-right:0;border-left:5px solid #f59e0b;padding-right:0;padding-left:10px}.rp.en .rd{text-align:right}
+textarea{font-family:inherit;font-size:14px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
 .rf{text-align:center;color:#64748b;font-size:11px;margin-top:14px}
 </style>
 </head>
 <body>
 <header>
 <div><h1>📊 محلل درجات الطلاب</h1><p>ارفع ملف الدرجات واحصل على تحليلات ومقارنات وتقارير PDF — البيانات تبقى على جهازك</p></div>
-<button class="g" id="dk" style="color:#fff">🌙 الوضع الداكن</button>
+<div class="row"><button class="g" id="lg" style="color:#fff">🌐 English</button><button class="g" id="dk" style="color:#fff">🌙 الوضع الداكن</button></div>
 </header>
 <main>
 <section class="box">
@@ -76,6 +78,17 @@ h3{margin:0 0 10px;font-size:17px}
 </div>
 <p style="color:var(--mut);margin:10px 0 0;font-size:13px">ترتيب الأعمدة في الملف: رقم الهوية، اسم الطالب، الفصل، ثم درجات المواد.</p>
 </section>
+<details class="box" id="ai"><summary style="cursor:pointer;font-weight:700;font-size:17px">🤖 استخراج الدرجات بالذكاء الاصطناعي (أي صيغة)</summary>
+<p style="color:var(--mut)">ارفع صورة أو PDF أو ملف Excel بأي تنسيق، أو الصق الدرجات كنص، وسيستخلصها الذكاء الاصطناعي ويحوّلها لجدول جاهز للتحليل.</p>
+<div class="row"><label>المزود <select id="pv"><option value="gemini">Google Gemini (مجاني)</option><option value="claude">Claude API (مدفوع)</option></select></label><label>مفتاح API <input type="password" id="ak" placeholder="AIza... / sk-ant-..." style="width:260px;direction:ltr" autocomplete="off"></label><label><input type="checkbox" id="sk"> حفظ المفتاح على هذا الجهاز</label></div>
+<p id="gh" style="font-size:13px">🆓 للحصول على مفتاح Gemini مجاني: ادخل <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> بحساب Google (بدون بطاقة بنكية) واضغط Create API key.</p>
+<div class="row" id="gmr"><label>نموذج Gemini <input type="text" id="gm" value="gemini-3.8-flash" style="width:200px;direction:ltr"></label></div>
+<p id="pg" style="color:#e4572e;font-size:13px">⚠ خصوصية (Gemini المجاني): تستخدم Google ما يُرسل عبر الطبقة المجانية لتحسين منتجاتها، وقد يراجعه مراجعون بشريون، وتنص شروطها على عدم إرسال بيانات شخصية أو حساسة. لا ترفع أسماء أو أرقام هوية حقيقية للطلاب إلا بموافقة المدرسة. ولا يُسمح بالطبقة المجانية لتطبيقات يستخدمها مستخدمون في الاتحاد الأوروبي أو سويسرا أو المملكة المتحدة.</p>
+<p id="pc" class="hide" style="color:#e4572e;font-size:13px">⚠ خصوصية: الملفات والنصوص تُرسل مباشرة من متصفحك إلى Anthropic API لاستخراج الدرجات، ويُحسب الاستخدام على مفتاحك. تأكد من السماح بذلك في مدرستك قبل رفع بيانات حقيقية.</p>
+<div class="row"><input type="file" id="af" multiple accept="image/*,.pdf,.xlsx,.xls,.csv,.txt"></div>
+<textarea id="pt" rows="5" placeholder="أو الصق الدرجات هنا بأي شكل..." style="width:100%;margin-top:10px"></textarea>
+<div class="row" style="margin-top:10px"><button id="ax">✨ استخراج الدرجات</button><span id="as" style="color:var(--ac);font-weight:700"></span></div>
+<div id="ap"></div></details>
 <div id="app" class="hide">
 <div class="tabs" id="tabs"><button data-t="t1" class="on">لوحة التحليل</button><button data-t="t2">مقارنة الفصول</button><button data-t="t3">الطلاب</button><button data-t="t4">التقارير</button></div>
 
@@ -129,6 +142,155 @@ const sdv=a=>{const m=avg(a);return Math.sqrt(avg(a.map(x=>(x-m)**2)))};
 const med=a=>{const s=[...a].sort((x,y)=>x-y),n=s.length;return n?n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2:0};
 const f=n=>(+n).toFixed(1);
 Chart.defaults.font.family='Cairo';
+// ---------- اللغة ----------
+let LANG='ar';try{LANG=localStorage.getItem('lang')||'ar'}catch(e){}
+const EN=Object.fromEntries(`📊 محلل درجات الطلاب|📊 Student Grades Analyzer
+محلل درجات الطلاب|Student Grades Analyzer
+ارفع ملف الدرجات واحصل على تحليلات ومقارنات وتقارير PDF — البيانات تبقى على جهازك|Upload your grades file and get analysis, comparisons and PDF reports — your data stays on your device
+🌙 الوضع الداكن|🌙 Dark mode
+📁 اسحب ملف Excel أو CSV هنا، أو اضغط للاختيار|📁 Drag an Excel or CSV file here, or click to choose
+⬇ تحميل نموذج Excel|⬇ Download Excel template
+تجربة ببيانات تجريبية|Try demo data
+الدرجة العظمى للمادة|Max score per subject
+حد النجاح %|Pass mark %
+حد "يحتاج دعم" %|"Needs support" threshold %
+اسم المدرسة|School name
+شعار المدرسة|School logo
+حذف الشعار|Remove logo
+اختياري|Optional
+ترتيب الأعمدة في الملف: رقم الهوية، اسم الطالب، الفصل، ثم درجات المواد.|Column order in the file: ID number, student name, class, then subject scores.
+لوحة التحليل|Dashboard
+مقارنة الفصول|Class comparison
+الطلاب|Students
+التقارير|Reports
+الفصل:|Class:
+كل الفصول|All classes
+توزيع الدرجات (مدرج تكراري)|Score distribution (histogram)
+توزيع التقديرات|Grade distribution
+متوسط كل مادة|Average per subject
+رادار المواد|Subjects radar
+🏆 الأوائل|🏆 Top students
+⚠ يحتاجون دعم|⚠ Need support
+اختر حتى 4 فصول للمقارنة|Choose up to 4 classes to compare
+المواد: فصل مقابل فصل|Subjects: class vs class
+المواد فصل مقابل فصل|Subjects: class vs class
+الرادار المقارن|Comparison radar
+جدول المقارنة|Comparison table
+الطالب:|Student:
+(حسب الفصل المختار في لوحة التحليل)|(based on the class selected in Dashboard)
+الطالب مقابل متوسط الفصل|Student vs class average
+تفاصيل الطالب|Student details
+خريطة حرارية (طلاب × مواد)|Heatmap (students × subjects)
+تقرير الفصل|Class report
+PDF ملون للفصل المختار في لوحة التحليل.|Colored PDF for the class selected in Dashboard.
+📄 تقرير الفصل PDF|📄 Class report PDF
+تقرير المقارنة|Comparison report
+للفصول المختارة في تبويب المقارنة.|For the classes selected in the comparison tab.
+📄 تقرير المقارنة PDF|📄 Comparison report PDF
+تقرير طالب|Student report
+للطالب المختار في تبويب الطلاب.|For the student selected in the Students tab.
+📄 تقرير الطالب PDF|📄 Student report PDF
+تقارير كل طلاب الفصل|All students' reports
+ملف واحد، صفحة لكل طالب.|One file, one page per student.
+📄 تقارير الفصل كاملة|📄 Full class reports
+تصدير إلى Excel|Export to Excel
+الدرجات والنسب والتقدير والترتيب.|Scores, percentages, grades and ranks.
+⬇ تصدير Excel|⬇ Export Excel
+عدد الطلاب|Students count
+المتوسط|Average
+الوسيط|Median
+الانحراف المعياري|Std deviation
+الانحراف|Std dev
+الأعلى|Highest
+الأقل|Lowest
+نسبة النجاح|Pass rate
+النجاح|Pass
+رقم الهوية|ID
+الهوية|ID
+الطالب|Student
+الفصل|Class
+النسبة|Percent
+لا يوجد|None
+المادة|Subject
+الدرجة|Score
+متوسط الفصل|Class average
+الفرق|Diff
+التقدير|Grade
+أداء المواد|Subject performance
+أعلى|Highest
+أقل|Lowest
+متوسط المواد|Subject averages
+ملخص المقارنة|Comparison summary
+تقرير مقارنة الفصول|Class comparison report
+النسبة الكلية|Overall percent
+الترتيب في الفصل|Class rank
+تفاصيل المواد|Subject details
+المقارنة بمتوسط الفصل|Comparison with class average
+ملاحظات|Notes
+تقرير تحليل الدرجات|Grade analysis report
+أُنشئ بواسطة محلل درجات الطلاب|Generated by Student Grades Analyzer
+ممتاز|Excellent
+جيد جداً|Very good
+جيد|Good
+مقبول|Pass
+راسب|Fail
+المتوسط %|Average %
+الترتيب|Rank
+النسبة %|Percent %
+النتائج|Results
+أقوى مادة|Strongest subject
+تحتاج دعماً أكثر|Needs more support
+لم أجد درجات. تأكد من وجود أعمدة: رقم الهوية، اسم الطالب، الفصل، ثم درجات المواد.|No scores found. Make sure the columns are: ID number, student name, class, then subject scores.
+اختر فصلين على الأقل في تبويب المقارنة|Select at least two classes in the comparison tab
+الحد الأقصى 4 فصول|Maximum 4 classes
+العدد كبير وقد يستغرق وقتاً. متابعة؟|That is a large number and may take a while. Continue?
+⏳ جاري إنشاء الملف...|⏳ Generating the file...
+✅ تم إنشاء الملف|✅ File generated
+🤖 استخراج الدرجات بالذكاء الاصطناعي (أي صيغة)|🤖 Extract grades with AI (any format)
+ارفع صورة أو PDF أو ملف Excel بأي تنسيق، أو الصق الدرجات كنص، وسيستخلصها الذكاء الاصطناعي ويحوّلها لجدول جاهز للتحليل.|Upload a photo, PDF or Excel file in any layout, or paste the grades as text. AI will extract them into a table ready for analysis.
+مفتاح Claude API|Claude API key
+المزود|Provider
+Google Gemini (مجاني)|Google Gemini (free)
+Claude API (مدفوع)|Claude API (paid)
+مفتاح API|API key
+🆓 للحصول على مفتاح Gemini مجاني: ادخل|🆓 To get a free Gemini key, go to
+بحساب Google (بدون بطاقة بنكية) واضغط Create API key.|with your Google account (no credit card needed) and click Create API key.
+نموذج Gemini|Gemini model
+أدخل مفتاح API أولاً|Enter your API key first
+⚠ خصوصية (Gemini المجاني): تستخدم Google ما يُرسل عبر الطبقة المجانية لتحسين منتجاتها، وقد يراجعه مراجعون بشريون، وتنص شروطها على عدم إرسال بيانات شخصية أو حساسة. لا ترفع أسماء أو أرقام هوية حقيقية للطلاب إلا بموافقة المدرسة. ولا يُسمح بالطبقة المجانية لتطبيقات يستخدمها مستخدمون في الاتحاد الأوروبي أو سويسرا أو المملكة المتحدة.|⚠ Privacy (free Gemini): Google uses content sent on the free tier to improve its products, human reviewers may read it, and its terms say not to submit personal or sensitive data. Do not upload real student names or ID numbers without your school's approval. The free tier is not allowed for apps used by people in the EU, Switzerland or the UK.
+حفظ المفتاح على هذا الجهاز|Remember the key on this device
+⚠ خصوصية: الملفات والنصوص تُرسل مباشرة من متصفحك إلى Anthropic API لاستخراج الدرجات، ويُحسب الاستخدام على مفتاحك. تأكد من السماح بذلك في مدرستك قبل رفع بيانات حقيقية.|⚠ Privacy: files and text are sent directly from your browser to the Anthropic API to extract the grades, and usage is billed to your key. Make sure your school allows this before uploading real data.
+أو الصق الدرجات هنا بأي شكل...|Or paste the grades here in any format...
+✨ استخراج الدرجات|✨ Extract grades
+⏳ جاري القراءة والاستخراج... قد يستغرق دقيقة|⏳ Reading and extracting... this may take a minute
+أدخل مفتاح Claude API أولاً|Enter your Claude API key first
+ارفع ملفاً أو الصق الدرجات أولاً|Upload a file or paste grades first
+تعذر الاستخراج|Extraction failed
+⚠ النتيجة طويلة وقُطعت — قسّم الملف إلى أجزاء أصغر|⚠ The result was too long and got cut off — split the file into smaller parts
+ملاحظات الذكاء الاصطناعي (راجعها)|AI notes (please review)
+راجع الجدول قبل الاعتماد: الذكاء الاصطناعي قد يخطئ في الخط اليدوي أو الصور غير الواضحة.|Review the table before approving: AI may misread handwriting or unclear images.
+✅ اعتماد وتحليل|✅ Approve and analyze
+⬇ تحميل كـ Excel للمراجعة|⬇ Download as Excel to review`.split('\n').map(l=>l.split('|')));
+function trText(t){
+ if(EN[t])return EN[t];let m;
+ if(m=t.match(/^تقرير أداء (.+)$/))return 'Performance report: '+trText(m[1]);
+ if(m=t.match(/^الفصل (.+?) • رقم الهوية: (.+)$/))return 'Class '+m[1]+' • ID: '+m[2];
+ if(m=t.match(/^الفصل (.+)$/))return 'Class '+m[1];
+ if(m=t.match(/^تقرير الطالب: (.+)$/))return 'Student report: '+m[1];
+ if(m=t.match(/^(\d+) طالب$/))return m[1]+' students';
+ if(m=t.match(/^(\S+) من (\d+)$/))return m[1]+' of '+m[2];
+ if(m=t.match(/^تم استخراج (\d+) طالب و (\d+) مادة$/))return 'Extracted '+m[1]+' students and '+m[2]+' subjects';
+ return t}
+const tr=x=>LANG==='en'?trText(String(x).trim()):x;
+const trHTML=h=>h.replace(/>([^<>]+)</g,(m,x)=>{const t=x.trim();return t?'>'+x.replace(t,()=>trText(t))+'<':m});
+function applyLang(){
+ const en=LANG==='en';document.documentElement.lang=LANG;document.documentElement.dir=en?'ltr':'rtl';
+ const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;
+ while(n=w.nextNode()){if(n.parentNode.closest('script,style'))continue;if(n.__ar===undefined)n.__ar=n.nodeValue;
+  const o=n.__ar,t=o.trim();if(!t)continue;const nv=en?o.replace(t,()=>trText(t)):o;if(n.nodeValue!==nv)n.nodeValue=nv}
+ document.querySelectorAll('[placeholder]').forEach(e=>{if(e.__ph===undefined)e.__ph=e.placeholder;e.placeholder=en?trText(e.__ph):e.__ph});
+ document.title=en?'Student Grades Analyzer':'محلل درجات الطلاب'}
+let _pend=0;new MutationObserver(()=>{if(!_pend){_pend=1;requestAnimationFrame(()=>{_pend=0;applyLang()})}}).observe(document.body,{childList:true,subtree:true});
 
 // ---------- البيانات ----------
 function parse(aoa){
@@ -139,7 +301,7 @@ function parse(aoa){
   if(v.length&&v.filter(z=>!isNaN(+z)).length/v.length>.7)subs.push({n:x,i})}});
  const rows=aoa.slice(1).filter(r=>r[N]).map(r=>({id:ix>=0?String(r[ix]).trim():'',name:String(r[N]),cls:ci>=0?String(r[ci]):'الكل',
   s:Object.fromEntries(subs.map(u=>[u.n,r[u.i]===''||r[u.i]==null||isNaN(+r[u.i])?null:+r[u.i]]))}));
- if(!rows.length||!subs.length){alert('لم أجد درجات. تأكد أن العمود الأول للأسماء وباقي الأعمدة درجات.');return}
+ if(!rows.length||!subs.length){alert(tr('لم أجد درجات. تأكد من وجود أعمدة: رقم الهوية، اسم الطالب، الفصل، ثم درجات المواد.'));return}
  D={rows,subs:subs.map(u=>u.n),cls:[...new Set(rows.map(r=>r.cls))]};
  const mx=Math.max(...rows.flatMap(r=>Object.values(r.s).filter(v=>v!=null)));
  MAX=mx<=10?10:mx<=20?20:mx<=50?50:100;$('#max').value=MAX;
@@ -166,11 +328,11 @@ function dash(){
  $('#cards').innerHTML=[['عدد الطلاب',s.n,C[3]],['المتوسط',f(s.m)+'%',C[0]],['الوسيط',f(s.md)+'%',C[5]],['الانحراف المعياري',f(s.sd),C[1]],['الأعلى',f(s.mx)+'%',C[4]],['الأقل',f(s.mn)+'%',C[2]],['نسبة النجاح',f(s.ps)+'%',C[4]]]
   .map(([a,b,k])=>`<div class="card" style="border-top:4px solid ${k}"><small>${a}</small><b>${b}</b></div>`).join('');
  const bins=Array(10).fill(0);rows.forEach(r=>bins[Math.min(9,Math.floor(r.t/10))]++);
- mk('c1',{type:'bar',data:{labels:bins.map((_,i)=>`${i*10}-${i*10+10}`),datasets:[{label:'عدد الطلاب',data:bins,backgroundColor:C[0],borderRadius:6}]},options:{plugins:{legend:{display:false}}}});
- mk('c2',{type:'doughnut',data:{labels:GN,datasets:[{data:gd(rows),backgroundColor:GC}]}});
+ mk('c1',{type:'bar',data:{labels:bins.map((_,i)=>`${i*10}-${i*10+10}`),datasets:[{label:tr('عدد الطلاب'),data:bins,backgroundColor:C[0],borderRadius:6}]},options:{plugins:{legend:{display:false}}}});
+ mk('c2',{type:'doughnut',data:{labels:GN.map(tr),datasets:[{data:gd(rows),backgroundColor:GC}]}});
  const sa=D.subs.map(x=>subAvg(rows,x));
- mk('c3',{type:'bar',data:{labels:D.subs,datasets:[{label:'المتوسط %',data:sa,backgroundColor:D.subs.map((_,i)=>C[i%6]),borderRadius:6}]},options:Object.assign({plugins:{legend:{display:false}}},yOpt)});
- mk('c4',{type:'radar',data:{labels:D.subs,datasets:[{label:'المتوسط %',data:sa,backgroundColor:'rgba(14,124,134,.25)',borderColor:C[0]}]},options:radarOpt});
+ mk('c3',{type:'bar',data:{labels:D.subs,datasets:[{label:tr('المتوسط %'),data:sa,backgroundColor:D.subs.map((_,i)=>C[i%6]),borderRadius:6}]},options:Object.assign({plugins:{legend:{display:false}}},yOpt)});
+ mk('c4',{type:'radar',data:{labels:D.subs,datasets:[{label:tr('المتوسط %'),data:sa,backgroundColor:'rgba(14,124,134,.25)',borderColor:C[0]}]},options:radarOpt});
  const tb=(l)=>`<table><tr><th>#</th><th>رقم الهوية</th><th>الطالب</th><th>الفصل</th><th>النسبة</th></tr>${l.map((r,i)=>`<tr><td>${i+1}</td><td>${r.id}</td><td>${r.name}</td><td>${r.cls}</td><td><b>${f(r.t)}%</b></td></tr>`).join('')||'<tr><td colspan=5>لا يوجد</td></tr>'}</table>`;
  $('#top').innerHTML=tb([...rows].sort((a,b)=>b.t-a.t).slice(0,5));
  $('#sp').innerHTML=tb(rows.filter(r=>r.t<SUP).sort((a,b)=>a.t-b.t).slice(0,10));
@@ -199,7 +361,7 @@ function stuInit(){
 }
 function stu(){
  const r=D.rows[+$('#ss').value];if(!r)return;const cl=rowsOf(r.cls);
- mk('s1',{type:'radar',data:{labels:D.subs,datasets:[{label:r.name,data:D.subs.map(s=>r.s[s]==null?0:r.s[s]/MAX*100),backgroundColor:'rgba(245,158,11,.3)',borderColor:C[1]},{label:'متوسط الفصل',data:D.subs.map(s=>subAvg(cl,s)),borderColor:C[0],backgroundColor:'transparent'}]},options:radarOpt});
+ mk('s1',{type:'radar',data:{labels:D.subs,datasets:[{label:r.name,data:D.subs.map(s=>r.s[s]==null?0:r.s[s]/MAX*100),backgroundColor:'rgba(245,158,11,.3)',borderColor:C[1]},{label:tr('متوسط الفصل'),data:D.subs.map(s=>subAvg(cl,s)),borderColor:C[0],backgroundColor:'transparent'}]},options:radarOpt});
  $('#sd').innerHTML=stuTable(r,cl);
 }
 function badge(p){return `<span class="bd" style="background:${GC[G(p)]}">${GN[G(p)]}</span>`}
@@ -214,14 +376,14 @@ function cimg(cfg,w,h){const cv=document.createElement('canvas');cv.width=w;cv.h
  cfg.options=Object.assign({animation:false,responsive:false,devicePixelRatio:2,color:'#475569'},cfg.options||{});
  const c=new Chart(cv,cfg);const u=cv.toDataURL('image/png');c.destroy();return u}
 const lt={scales:{y:{min:0,max:100}}};
-function head(t,s){return `<div class="rh"><div class="ti">${LOGO?`<img class="lg" src="${LOGO}">`:''}<div><h1>${t}</h1><p>${s}</p></div></div><div class="rd">${$('#school').value||'تقرير تحليل الدرجات'}<br>${new Date().toLocaleDateString('ar-EG')}</div></div>`}
+function head(t,s){return `<div class="rh"><div class="ti">${LOGO?`<img class="lg" src="${LOGO}">`:''}<div><h1>${t}</h1><p>${s}</p></div></div><div class="rd">${$('#school').value||'تقرير تحليل الدرجات'}<br>${new Date().toLocaleDateString(LANG==='en'?'en-GB':'ar-EG')}</div></div>`}
 function rcards(a){return `<div class="rcs">${a.map(([l,v,k])=>`<div class="rc" style="background:${k}"><small>${l}</small><b>${v}</b></div>`).join('')}</div>`}
 function foot(){return '<div class="rf">أُنشئ بواسطة محلل درجات الطلاب</div>'}
 function mini(l){return `<table><tr><th>#</th><th>الطالب</th><th>النسبة</th></tr>${l.map((r,i)=>`<tr><td>${i+1}</td><td>${r.name}</td><td>${f(r.t)}%</td></tr>`).join('')||'<tr><td colspan=3>لا يوجد</td></tr>'}</table>`}
 function classHTML(c){
  const rows=rowsOf(c),s=st(rows),nm=c==='all'?'كل الفصول':'الفصل '+c;
  const sa=D.subs.map(x=>subAvg(rows,x)),Plc=Chart.defaults;
- const i1=cimg({type:'doughnut',data:{labels:GN,datasets:[{data:gd(rows),backgroundColor:GC}]},options:{plugins:{legend:{position:'bottom'}}}},400,300);
+ const i1=cimg({type:'doughnut',data:{labels:GN.map(tr),datasets:[{data:gd(rows),backgroundColor:GC}]},options:{plugins:{legend:{position:'bottom'}}}},400,300);
  const i2=cimg({type:'bar',data:{labels:D.subs,datasets:[{data:sa,backgroundColor:D.subs.map((_,i)=>C[i%6]),borderRadius:5}]},options:{...lt,plugins:{legend:{display:false}}}},400,300);
  return `<div class="rp">${head('تقرير أداء '+nm,s.n+' طالب')}<div class="rb">`+
  rcards([['المتوسط',f(s.m)+'%',C[0]],['الوسيط',f(s.md)+'%',C[3]],['الأعلى',f(s.mx)+'%',C[4]],['الأقل',f(s.mn)+'%',C[2]],['نسبة النجاح',f(s.ps)+'%','#14213d']])+
@@ -238,21 +400,21 @@ function cmpHTML(cs){
 }
 function stuHTML(r){
  const cl=rowsOf(r.cls),p=r.t,sa=D.subs.map(s=>r.s[s]==null?0:r.s[s]/MAX*100),ca=D.subs.map(s=>subAvg(cl,s));
- const i1=cimg({type:'radar',data:{labels:D.subs,datasets:[{label:r.name,data:sa,backgroundColor:'rgba(245,158,11,.3)',borderColor:C[1]},{label:'متوسط الفصل',data:ca,borderColor:C[0],backgroundColor:'transparent'}]},options:radarOpt},700,340);
+ const i1=cimg({type:'radar',data:{labels:D.subs,datasets:[{label:r.name,data:sa,backgroundColor:'rgba(245,158,11,.3)',borderColor:C[1]},{label:tr('متوسط الفصل'),data:ca,borderColor:C[0],backgroundColor:'transparent'}]},options:radarOpt},700,340);
  const ix=sa.map((v,i)=>[v,i]).sort((a,b)=>b[0]-a[0]);
  return `<div class="rp">${head('تقرير الطالب: '+r.name,'الفصل '+r.cls+(r.id?' • رقم الهوية: '+r.id:''))}<div class="rb">`+
  rcards([['النسبة الكلية',f(p)+'%',GC[G(p)]],['التقدير',GN[G(p)],'#14213d'],['الترتيب في الفصل',(r.rk||'-')+' من '+cl.length,C[3]],['متوسط الفصل',f(avg(cl.map(x=>x.t)))+'%',C[0]]])+
  `<h2>تفاصيل المواد</h2>${stuTable(r,cl)}<h2>المقارنة بمتوسط الفصل</h2><img src="${i1}">`+
- `<h2>ملاحظات</h2><p>أقوى مادة: <b style="color:#10b981">${D.subs[ix[0][1]]}</b> (${f(ix[0][0])}%) — تحتاج دعماً أكثر: <b style="color:#e4572e">${D.subs[ix[ix.length-1][1]]}</b> (${f(ix[ix.length-1][0])}%)</p>`+foot()+'</div></div>';
+ `<h2>ملاحظات</h2><p>${tr('أقوى مادة')}: <b style="color:#10b981">${D.subs[ix[0][1]]}</b> (${f(ix[0][0])}%) — ${tr('تحتاج دعماً أكثر')}: <b style="color:#e4572e">${D.subs[ix[ix.length-1][1]]}</b> (${f(ix[ix.length-1][0])}%)</p>`+foot()+'</div></div>';
 }
 async function pdf(htmls,name){
- const m=$('#msg');m.textContent='⏳ جاري إنشاء الملف...';await document.fonts.ready;
- const box=$('#rpbox');box.innerHTML=htmls.join('');const {jsPDF}=window.jspdf,p=new jsPDF('p','mm','a4');let first=true;
+ const m=$('#msg');m.textContent=tr('⏳ جاري إنشاء الملف...');await document.fonts.ready;
+ const box=$('#rpbox');box.innerHTML=htmls.map(h=>LANG==='en'?trHTML(h):h).join('');if(LANG==='en')[...box.children].forEach(e=>e.classList.add('en'));const {jsPDF}=window.jspdf,p=new jsPDF('p','mm','a4');let first=true;
  for(const e of box.children){
   const c=await html2canvas(e,{scale:2,backgroundColor:'#ffffff'}),h=c.height*210/c.width,u=c.toDataURL('image/jpeg',.92);
   for(let y=0;y<h-1;y+=297){if(!first)p.addPage();first=false;p.addImage(u,'JPEG',0,-y,210,h)}
  }
- box.innerHTML='';p.save(name);m.textContent='✅ تم إنشاء الملف';
+ box.innerHTML='';p.save(name);m.textContent=tr('✅ تم إنشاء الملف');
 }
 
 // ---------- أحداث ----------
@@ -265,18 +427,18 @@ $('#logo').onchange=e=>{const fl=e.target.files[0];if(!fl)return;const r=new Fil
 $('#nl').onclick=()=>{LOGO='';$('#logo').value='';try{localStorage.removeItem('logo')}catch(x){}showLogo()};
 $('#school').onchange=()=>{try{localStorage.setItem('school',$('#school').value)}catch(e){}};
 $('#r1').onclick=()=>{const c=$('#fc').value;pdf([classHTML(c)],'تقرير-الفصل-'+c+'.pdf')};
-$('#r2').onclick=()=>{const cs=sel();if(cs.length<2)return alert('اختر فصلين على الأقل في تبويب المقارنة');pdf([cmpHTML(cs)],'مقارنة-الفصول.pdf')};
+$('#r2').onclick=()=>{const cs=sel();if(cs.length<2)return alert(tr('اختر فصلين على الأقل في تبويب المقارنة'));pdf([cmpHTML(cs)],'مقارنة-الفصول.pdf')};
 $('#r3').onclick=()=>{const r=D.rows[+$('#ss').value];pdf([stuHTML(r)],'تقرير-'+r.name+'.pdf')};
-$('#r4').onclick=()=>{const rs=rowsOf($('#fc').value);if(rs.length>60&&!confirm('العدد كبير وقد يستغرق وقتاً. متابعة؟'))return;pdf(rs.map(stuHTML),'تقارير-الطلاب.pdf')};
+$('#r4').onclick=()=>{const rs=rowsOf($('#fc').value);if(rs.length>60&&!confirm(tr('العدد كبير وقد يستغرق وقتاً. متابعة؟')))return;pdf(rs.map(stuHTML),'تقارير-الطلاب.pdf')};
 $('#r5').onclick=()=>{
  const rows=rowsOf($('#fc').value).sort((a,b)=>b.t-a.t);
- const a=[['الترتيب','رقم الهوية','الطالب','الفصل',...D.subs,'النسبة %','التقدير'],...rows.map((r,i)=>[i+1,r.id,r.name,r.cls,...D.subs.map(s=>r.s[s]),+f(r.t),GN[G(r.t)]])];
- const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(a),'النتائج');XLSX.writeFile(wb,'نتائج-التحليل.xlsx')};
+ const a=[['الترتيب','رقم الهوية','الطالب','الفصل'].map(tr).concat(D.subs,['النسبة %','التقدير'].map(tr)),...rows.map((r,i)=>[i+1,r.id,r.name,r.cls,...D.subs.map(s=>r.s[s]),+f(r.t),tr(GN[G(r.t)])])];
+ const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(a),tr('النتائج'));XLSX.writeFile(wb,'نتائج-التحليل.xlsx')};
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{
  document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));
  document.querySelectorAll('.tp').forEach(t=>t.classList.toggle('hide',t.id!==b.dataset.t))});
 $('#fc').onchange=dash;$('#ss').onchange=stu;
-$('#cc').onchange=e=>{if(sel().length>4){e.target.checked=false;alert('الحد الأقصى 4 فصول')}cmp()};
+$('#cc').onchange=e=>{if(sel().length>4){e.target.checked=false;alert(tr('الحد الأقصى 4 فصول'))}cmp()};
 ['max','pass','sup'].forEach(id=>$('#'+id).onchange=()=>{MAX=+$('#max').value||100;PASS=+$('#pass').value;SUP=+$('#sup').value;if(D)render()});
 $('#dk').onclick=()=>{document.body.classList.toggle('dk');if(D)render()};
 const rd=file=>{const r=new FileReader();r.onload=e=>{const w=XLSX.read(e.target.result,{type:'array'});parse(XLSX.utils.sheet_to_json(w.Sheets[w.SheetNames[0]],{header:1,defval:''}))};r.readAsArrayBuffer(file)};
@@ -286,14 +448,77 @@ $('#drop').ondragover=e=>{e.preventDefault();$('#drop').classList.add('on')};
 $('#drop').ondragleave=()=>$('#drop').classList.remove('on');
 $('#drop').ondrop=e=>{e.preventDefault();$('#drop').classList.remove('on');rd(e.dataTransfer.files[0])};
 $('#tpl').onclick=()=>{const wb=XLSX.utils.book_new();
- XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['رقم الهوية','اسم الطالب','الفصل','عربي','رياضيات','علوم','إنجليزي'],['1100000001','أحمد محمد','1/أ',85,90,78,88],['1100000002','سارة علي','1/أ',92,95,89,94],['1100000003','خالد حسن','1/ب',60,55,70,65]]),'الدرجات');
+ XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([TH(),['1100000001','أحمد محمد','1/أ',85,90,78,88],['1100000002','سارة علي','1/أ',92,95,89,94],['1100000003','خالد حسن','1/ب',60,55,70,65]]),'الدرجات');
  XLSX.writeFile(wb,'نموذج-الدرجات.xlsx')};
 $('#demo').onclick=()=>{
  let x=7;const R=()=>(x=(x*9301+49297)%233280)/233280;
  const N=['أحمد','محمد','سارة','فاطمة','خالد','عمر','ليلى','يوسف','هنا','مصطفى','نور','إبراهيم','مريم','علي','رنا'],L=['حسن','سالم','عبدالله','منصور','يحيى','إسماعيل'];
- const a=[['رقم الهوية','اسم الطالب','الفصل','عربي','رياضيات','علوم','إنجليزي','اجتماعيات']];
+ const a=[['رقم الهوية','اسم الطالب','الفصل',...(LANG==='en'?['Arabic','Math','Science','English','Social studies']:['عربي','رياضيات','علوم','إنجليزي','اجتماعيات'])]];
  ['1/أ','1/ب','1/ج','1/د'].forEach((c,ci)=>{for(let i=0;i<14;i++){const b=52+ci*5+R()*30;a.push([String(1100000000+ci*100+i),N[Math.floor(R()*15)]+' '+L[Math.floor(R()*6)]+' '+(i+1),c,...Array(5).fill(0).map(()=>Math.round(Math.min(100,Math.max(20,b+(R()-.5)*30))))])}});
  parse(a)};
+
+// ---------- الاستخراج بالذكاء الاصطناعي ----------
+const TH=()=>LANG==='en'?['ID','Student name','Class','Arabic','Math','Science','English']:['رقم الهوية','اسم الطالب','الفصل','عربي','رياضيات','علوم','إنجليزي'];
+let AI=null;
+const SYS=`You extract student grades from documents (photos, scans, PDFs, spreadsheets, pasted text) in Arabic or English, in any layout. Return ONLY one JSON object, with no markdown fences, shaped exactly like:
+{"subjects":["..."],"max_score":number|null,"students":[{"id":"","name":"","class":"","scores":{"<subject>":number|null}}],"notes":["..."]}
+Rules: keep names and subject names exactly as written. "id" is the national or student ID as a string, or "". "class" is the class or section if present, else "". Convert Eastern Arabic digits to numbers. Use null for blank, missing or illegible scores. Never invent or estimate values. Ignore total, percentage, rank and signature columns, unless a total is the only score available (then use one subject named "الدرجة الكلية"). "max_score" is the maximum possible score per subject if stated, else null. If there are several tables or pages, merge them into one student list. Put every ambiguity, unreadable cell or assumption in "notes", written in the document's language.`;
+const esc=x=>String(x==null?'':x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const cln=x=>String(x==null?'':x).replace(/[<>&"]/g,'').trim();
+const b64=f=>new Promise(r=>{const x=new FileReader();x.onload=()=>r(x.result.split(',')[1]);x.readAsDataURL(f)});
+const img64=f=>new Promise((res,rej)=>{const im=new Image();im.onload=()=>{const k=Math.min(1,2000/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.9).split(',')[1])};im.onerror=()=>rej(new Error('image'));im.src=URL.createObjectURL(f)});
+async function blocks(f){
+ const n=f.name.toLowerCase();
+ if(f.type.startsWith('image/'))return[{type:'image',source:{type:'base64',media_type:'image/jpeg',data:await img64(f)}}];
+ if(n.endsWith('.pdf'))return[{type:'document',source:{type:'base64',media_type:'application/pdf',data:await b64(f)}}];
+ if(/\.(xlsx|xls|csv)$/.test(n)){const w=XLSX.read(await f.arrayBuffer(),{type:'array'});return[{type:'text',text:'File '+f.name+':\n'+w.SheetNames.map(k=>'Sheet '+k+':\n'+XLSX.utils.sheet_to_csv(w.Sheets[k])).join('\n')}]}
+ return[{type:'text',text:'File '+f.name+':\n'+await f.text()}]}
+function setPv(){const g=$('#pv').value==='gemini';['gh','gmr','pg'].forEach(i=>$('#'+i).classList.toggle('hide',!g));$('#pc').classList.toggle('hide',g);
+ try{localStorage.setItem('pv',$('#pv').value);const k=localStorage.getItem('akey_'+$('#pv').value);$('#ak').value=k||'';$('#sk').checked=!!k}catch(e){}}
+$('#pv').onchange=setPv;try{$('#pv').value=localStorage.getItem('pv')||'gemini'}catch(e){}setPv();
+async function gem(key,c){
+ const parts=c.map(b=>b.type==='text'?{text:b.text}:{inline_data:{mime_type:b.type==='image'?'image/jpeg':'application/pdf',data:b.source.data}});
+ const ms=[...new Set([$('#gm').value.trim(),'gemini-3.8-flash','gemini-3.6-flash','gemini-3.5-flash-lite'].filter(Boolean))];let err;
+ for(const m of ms){
+  const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+m+':generateContent?key='+encodeURIComponent(key),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({systemInstruction:{parts:[{text:SYS}]},contents:[{role:'user',parts}],generationConfig:{responseMimeType:'application/json',maxOutputTokens:32000,temperature:0}})});
+  const j=await r.json();
+  if(r.status===404){err=new Error('model not found: '+m);continue}
+  if(!r.ok)throw new Error(j.error&&j.error.message||r.status);
+  const cd=j.candidates&&j.candidates[0];if(!cd||!cd.content)throw new Error(j.promptFeedback&&j.promptFeedback.blockReason||'empty response');
+  return{t:cd.content.parts.map(x=>x.text||'').join(''),cut:cd.finishReason==='MAX_TOKENS'}}
+ throw err}
+$('#ax').onclick=async()=>{
+ const key=$('#ak').value.trim(),st=$('#as');
+ if(!key)return alert(tr('أدخل مفتاح API أولاً'));
+ try{const kk='akey_'+$('#pv').value;if($('#sk').checked)localStorage.setItem(kk,key);else localStorage.removeItem(kk)}catch(e){}
+ st.textContent=tr('⏳ جاري القراءة والاستخراج... قد يستغرق دقيقة');
+ try{
+  const c=[];for(const f of $('#af').files)c.push(...await blocks(f));
+  const t=$('#pt').value.trim();if(t)c.push({type:'text',text:'Pasted data:\n'+t});
+  if(!c.length){st.textContent='';return alert(tr('ارفع ملفاً أو الصق الدرجات أولاً'))}
+  c.push({type:'text',text:'Extract all student grades and return the JSON.'});
+  let out,cut=false;
+  if($('#pv').value==='gemini'){const g=await gem(key,c);out=g.t;cut=g.cut}
+  else{const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-sonnet-5-5',max_tokens:16000,system:SYS,messages:[{role:'user',content:c}]})});
+   const j=await r.json();if(!r.ok)throw new Error(j.error&&j.error.message||r.status);out=j.content.filter(b=>b.type==='text').map(b=>b.text).join('');cut=j.stop_reason==='max_tokens'}
+  const m=out.match(/\{[\s\S]*\}/);if(!m)throw new Error('no JSON');
+  AI=JSON.parse(m[0]);if(!AI.students||!AI.students.length)throw new Error('no students');
+  AI.subjects=(AI.subjects||[]).map(cln);AI.trunc=cut;st.textContent='';preview();
+ }catch(e){st.textContent='';alert(tr('تعذر الاستخراج')+': '+e.message)}};
+const aoaAI=h=>[h,...AI.students.map(s=>[cln(s.id),cln(s.name),cln(s.class)||'الكل',...AI.subjects.map((k,i)=>{const v=s.scores&&(s.scores[k]!=null?s.scores[k]:s.scores[Object.keys(s.scores)[i]]);return v==null||v===''?'':+v})])];
+function preview(){
+ const a=AI,sb=a.subjects;
+ $('#ap').innerHTML=`<h3 style="margin-top:14px">تم استخراج ${a.students.length} طالب و ${sb.length} مادة</h3>`+
+ (a.trunc?'<p style="color:#e4572e">⚠ النتيجة طويلة وقُطعت — قسّم الملف إلى أجزاء أصغر</p>':'')+
+ (a.notes&&a.notes.length?`<h3>ملاحظات الذكاء الاصطناعي (راجعها)</h3><ul>${a.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`:'')+
+ `<div class="wrap" style="max-height:320px;overflow:auto"><table><tr><th>رقم الهوية</th><th>الطالب</th><th>الفصل</th>${sb.map(x=>`<th>${esc(x)}</th>`).join('')}</tr>`+
+ a.students.slice(0,40).map(s=>`<tr><td>${esc(s.id)}</td><td>${esc(s.name)}</td><td>${esc(s.class)}</td>${sb.map((k,i)=>{const v=s.scores&&(s.scores[k]!=null?s.scores[k]:s.scores[Object.keys(s.scores)[i]]);return `<td>${v==null?'-':esc(v)}</td>`}).join('')}</tr>`).join('')+'</table></div>'+
+ `<p style="color:var(--mut);font-size:13px">راجع الجدول قبل الاعتماد: الذكاء الاصطناعي قد يخطئ في الخط اليدوي أو الصور غير الواضحة.</p><div class="row"><button id="ok">✅ اعتماد وتحليل</button><button id="dx" class="g" style="color:var(--ac)">⬇ تحميل كـ Excel للمراجعة</button></div>`;
+ $('#ok').onclick=()=>{parse(aoaAI(['رقم الهوية','اسم الطالب','الفصل',...sb]));
+  if(D&&+a.max_score>0){MAX=+a.max_score;$('#max').value=MAX;render()}$('#app').scrollIntoView({behavior:'smooth'})};
+ $('#dx').onclick=()=>{const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(aoaAI(TH().slice(0,3).concat(sb))),'AI');XLSX.writeFile(wb,'extracted-grades.xlsx')}}
+$('#lg').onclick=()=>{LANG=LANG==='en'?'ar':'en';try{localStorage.setItem('lang',LANG)}catch(e){}$('#lg').textContent=LANG==='en'?'🌐 العربية':'🌐 English';applyLang();if(D)render()};
+$('#lg').textContent=LANG==='en'?'🌐 العربية':'🌐 English';applyLang();
 </script>
 </body>
 </html>
