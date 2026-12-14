@@ -58,6 +58,21 @@ h3{margin:0 0 10px;font-size:17px}
 .rp.en{direction:ltr}.rp.en h2{border-right:0;border-left:5px solid #f59e0b;padding-right:0;padding-left:10px}.rp.en .rd{text-align:right}
 textarea{font-family:inherit;font-size:14px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
 .rf{text-align:center;color:#64748b;font-size:11px;margin-top:14px}
+input[type=password],input[type=date],input[type=search]{padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+body.dk select,body.dk input,body.dk textarea{background:#0f172a;color:var(--ink);border-color:var(--line)}
+button:disabled{opacity:.55;cursor:wait}
+.filebtn{display:inline-block;background:var(--ac);color:#fff;border-radius:8px;padding:8px 14px;cursor:pointer;font-weight:600}
+.filebtn.g{background:transparent;color:var(--ac);border:1px solid var(--ac)}
+.err{color:#e4572e;font-weight:700;font-size:13px;min-height:18px}
+.legend{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--mut);margin-top:8px}
+.legend i{width:26px;height:12px;display:inline-block;border-radius:3px;vertical-align:middle}
+th.sortable{cursor:pointer;user-select:none}
+td input.score{width:64px;text-align:center;padding:4px;border:1px solid transparent;border-radius:6px;background:transparent;color:inherit}
+td input.score:focus{border-color:var(--ac);background:var(--card)}
+.aitext{white-space:pre-wrap;line-height:1.9}
+.tabs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.tabs button{white-space:nowrap}
+details.box summary{cursor:pointer;font-weight:700;font-size:16px}
+@media(max-width:640px){main{padding:10px}header{padding:14px}.g2{grid-template-columns:1fr}.cards{grid-template-columns:repeat(auto-fit,minmax(105px,1fr))}.ch{height:240px}table{font-size:12px}th,td{padding:5px}input[type=password]{width:180px!important}.row{gap:7px}}
 </style>
 </head>
 <body>
@@ -66,7 +81,7 @@ textarea{font-family:inherit;font-size:14px;padding:8px;border:1px solid var(--l
 <div class="row"><button class="g" id="lg" style="color:#fff">🌐 English</button><button class="g" id="dk" style="color:#fff">🌙 الوضع الداكن</button></div>
 </header>
 <main>
-<section class="box">
+<section class="box" id="upbox">
 <div id="drop" tabindex="0">📁 اسحب ملف Excel أو CSV هنا، أو اضغط للاختيار<input type="file" id="file" accept=".xlsx,.xls,.csv" class="hide"></div>
 <div class="row" style="margin-top:12px">
 <button id="tpl">⬇ تحميل نموذج Excel</button><button id="demo" class="g" style="color:var(--ac)">تجربة ببيانات تجريبية</button>
@@ -74,23 +89,34 @@ textarea{font-family:inherit;font-size:14px;padding:8px;border:1px solid var(--l
 <label>حد النجاح % <input type="number" id="pass" value="50" style="width:70px"></label>
 <label>حد "يحتاج دعم" % <input type="number" id="sup" value="60" style="width:70px"></label>
 <label>اسم المدرسة <input type="text" id="school" placeholder="اختياري"></label>
-<label>شعار المدرسة <input type="file" id="logo" accept="image/*"></label><img id="lp" alt="الشعار" style="height:40px;display:none;border-radius:6px"><button class="g" id="nl" style="color:var(--mut)">حذف الشعار</button>
+<span>شعار المدرسة</span><label class="filebtn g" for="logo">اختيار صورة الشعار</label><input type="file" id="logo" accept="image/*" class="hide"><img id="lp" alt="الشعار" style="height:40px;display:none;border-radius:6px"><button class="g" id="nl" style="color:var(--mut)">حذف الشعار</button>
 </div>
-<p style="color:var(--mut);margin:10px 0 0;font-size:13px">ترتيب الأعمدة في الملف: رقم الهوية، اسم الطالب، الفصل، ثم درجات المواد.</p>
+<p class="err" id="seterr"></p><p style="color:var(--mut);margin:10px 0 0;font-size:13px">ترتيب الأعمدة في الملف: رقم الهوية، اسم الطالب، الفصل، ثم درجات المواد.</p>
 </section>
 <details class="box" id="ai"><summary style="cursor:pointer;font-weight:700;font-size:17px">🤖 استخراج الدرجات بالذكاء الاصطناعي (أي صيغة)</summary>
 <p style="color:var(--mut)">ارفع صورة أو PDF أو ملف Excel بأي تنسيق، أو الصق الدرجات كنص، وسيستخلصها الذكاء الاصطناعي ويحوّلها لجدول جاهز للتحليل.</p>
-<div class="row"><label>المزود <select id="pv"><option value="gemini">Google Gemini (مجاني)</option><option value="claude">Claude API (مدفوع)</option></select></label><label>مفتاح API <input type="password" id="ak" placeholder="AIza... / sk-ant-..." style="width:260px;direction:ltr" autocomplete="off"></label><label><input type="checkbox" id="sk"> حفظ المفتاح على هذا الجهاز</label></div>
+<div class="row"><label>المزود <select id="pv"><option value="gemini">Google Gemini (مجاني)</option><option value="groq">Groq (مجاني)</option><option value="openrouter">OpenRouter (مجاني)</option><option value="claude">Claude API (مدفوع)</option></select></label><label>مفتاح API <input type="password" id="ak" placeholder="AIza..." style="width:260px;direction:ltr" autocomplete="off"><button type="button" class="g" id="eye" style="color:var(--ac)" title="إظهار / إخفاء المفتاح">👁</button></label><label><input type="checkbox" id="sk"> حفظ المفتاح على هذا الجهاز</label></div>
 <p id="gh" style="font-size:13px">🆓 للحصول على مفتاح Gemini مجاني: ادخل <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> بحساب Google (بدون بطاقة بنكية) واضغط Create API key.</p>
-<div class="row" id="gmr"><label>نموذج Gemini <input type="text" id="gm" value="gemini-3.8-flash" style="width:200px;direction:ltr"></label></div>
+<div class="row" id="gmr"><label>نموذج Gemini <input type="text" id="gm" value="gemini-3.5-flash-lite" style="width:200px;direction:ltr"></label></div>
 <p id="pg" style="color:#e4572e;font-size:13px">⚠ خصوصية (Gemini المجاني): تستخدم Google ما يُرسل عبر الطبقة المجانية لتحسين منتجاتها، وقد يراجعه مراجعون بشريون، وتنص شروطها على عدم إرسال بيانات شخصية أو حساسة. لا ترفع أسماء أو أرقام هوية حقيقية للطلاب إلا بموافقة المدرسة. ولا يُسمح بالطبقة المجانية لتطبيقات يستخدمها مستخدمون في الاتحاد الأوروبي أو سويسرا أو المملكة المتحدة.</p>
+<p id="grh" class="hide" style="font-size:13px">🆓 للحصول على مفتاح Groq مجاني: ادخل <a href="https://console.groq.com/keys" target="_blank" rel="noopener">console.groq.com/keys</a>، سجّل دخولك، واضغط Create API Key. النموذج المستخدم لقراءة الصور: <span dir="ltr">qwen/qwen3.8-27b</span>. ملفات PDF غير مدعومة على Groq — استخدم Gemini لملفات PDF.</p>
+<p id="orh" class="hide" style="font-size:13px">🆓 للحصول على مفتاح OpenRouter مجاني: ادخل <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">openrouter.ai/keys</a>، سجّل دخولك، وأنشئ مفتاحاً جديداً. ملفات PDF غير مدعومة على OpenRouter — استخدم Gemini لملفات PDF.</p>
+<div class="row hide" id="orm"><label>نموذج OpenRouter <input type="text" id="om" value="openrouter/free" style="width:220px;direction:ltr"></label></div>
+<p id="pgr" class="hide" style="color:#e4572e;font-size:13px">⚠ خصوصية (Groq المجاني): تُرسل الملفات والنصوص مباشرة من متصفحك إلى Groq لاستخراج الدرجات ضمن حدود الطبقة المجانية. لا ترفع أسماء أو أرقام هوية حقيقية للطلاب إلا بموافقة المدرسة.</p>
+<p id="por" class="hide" style="color:#e4572e;font-size:13px">⚠ خصوصية (OpenRouter المجاني): تُرسل الملفات والنصوص مباشرة من متصفحك إلى OpenRouter، وقد تصل إلى مزود النموذج المجاني. لا ترفع أسماء أو أرقام هوية حقيقية للطلاب إلا بموافقة المدرسة.</p>
 <p id="pc" class="hide" style="color:#e4572e;font-size:13px">⚠ خصوصية: الملفات والنصوص تُرسل مباشرة من متصفحك إلى Anthropic API لاستخراج الدرجات، ويُحسب الاستخدام على مفتاحك. تأكد من السماح بذلك في مدرستك قبل رفع بيانات حقيقية.</p>
-<div class="row"><input type="file" id="af" multiple accept="image/*,.pdf,.xlsx,.xls,.csv,.txt"></div>
+<div class="row"><label class="filebtn" for="af">اختيار ملفات الدرجات</label><input type="file" id="af" multiple accept="image/*,.pdf,.xlsx,.xls,.csv,.txt" class="hide"><span id="afn" style="color:var(--mut);font-size:13px"></span></div>
 <textarea id="pt" rows="5" placeholder="أو الصق الدرجات هنا بأي شكل..." style="width:100%;margin-top:10px"></textarea>
 <div class="row" style="margin-top:10px"><button id="ax">✨ استخراج الدرجات</button><span id="as" style="color:var(--ac);font-weight:700"></span></div>
 <div id="ap"></div></details>
+<div class="row hide" id="newrow" style="margin-bottom:12px"><button id="newdata" class="g" style="color:var(--ac)">📂 تحميل بيانات جديدة</button><button id="clear" class="g" style="color:#e4572e">🗑 مسح البيانات</button></div>
 <div id="app" class="hide">
-<div class="tabs" id="tabs"><button data-t="t1" class="on">لوحة التحليل</button><button data-t="t2">مقارنة الفصول</button><button data-t="t3">الطلاب</button><button data-t="t4">التقارير</button></div>
+<details class="box" id="schoolset"><summary>🏫 إعدادات المدرسة والتقرير</summary>
+<div class="row" style="margin-top:12px"><label>الفصل الدراسي <input type="text" id="term" placeholder="مثال: الفصل الدراسي الأول"></label><label>اسم المعلم <input type="text" id="teacher" placeholder="اختياري"></label><label>تاريخ التقرير <input type="date" id="rdate"></label></div>
+<h3 style="margin-top:16px">الدرجة العظمى لكل مادة</h3><div class="row" id="submax"></div>
+<h3 style="margin-top:16px">حدود التقديرات %</h3><div class="row"><label>ممتاز من <input type="number" id="b0" value="90" style="width:70px"></label><label>جيد جداً من <input type="number" id="b1" value="80" style="width:70px"></label><label>جيد من <input type="number" id="b2" value="65" style="width:70px"></label><span style="color:var(--mut);font-size:13px">والمقبول من حد النجاح.</span></div>
+<p class="err" id="banderr"></p></details>
+<div class="tabs" id="tabs"><button data-t="t1" class="on">لوحة التحليل</button><button data-t="t2">مقارنة الفصول</button><button data-t="t3">الطلاب</button><button data-t="t4">التقارير</button><button data-t="t5">🤖 مساعد المعلم</button></div>
 
 <div id="t1" class="tp">
 <div class="row" style="margin-bottom:12px"><b>الفصل:</b><select id="fc"></select></div>
@@ -116,10 +142,12 @@ textarea{font-family:inherit;font-size:14px;padding:8px;border:1px solid var(--l
 <div class="box"><div class="row"><b>الطالب:</b><select id="ss" style="min-width:220px"></select><span style="color:var(--mut)">(حسب الفصل المختار في لوحة التحليل)</span></div></div>
 <div class="grid g2"><div class="box"><h3>الطالب مقابل متوسط الفصل</h3><div class="ch"><canvas id="s1"></canvas></div></div>
 <div class="box"><h3>تفاصيل الطالب</h3><div class="wrap" id="sd"></div></div></div>
-<div class="box"><h3>خريطة حرارية (طلاب × مواد)</h3><div class="wrap" id="hm"></div></div>
+<div class="box"><h3>خريطة حرارية (طلاب × مواد)</h3><div class="row" style="margin-bottom:10px"><input type="search" id="hmq" placeholder="ابحث بالاسم أو رقم الهوية..." style="min-width:240px"><span style="color:var(--mut);font-size:13px">اضغط عنوان أي عمود للفرز، ويمكنك تعديل أي درجة مباشرة في الجدول.</span></div><div class="wrap" id="hm"></div>
+<div class="legend"><span>دليل الألوان:</span><span><i style="background:hsla(0,70%,50%,.35)"></i> منخفض</span><span><i style="background:hsla(60,70%,50%,.35)"></i> متوسط</span><span><i style="background:hsla(120,70%,50%,.35)"></i> مرتفع</span></div></div>
 </div>
 
 <div id="t4" class="tp hide">
+<div class="box" id="repsel" style="font-weight:700"></div>
 <div class="grid g2">
 <div class="box"><h3>تقرير الفصل</h3><p style="color:var(--mut)">PDF ملون للفصل المختار في لوحة التحليل.</p><button id="r1">📄 تقرير الفصل PDF</button></div>
 <div class="box"><h3>تقرير المقارنة</h3><p style="color:var(--mut)">للفصول المختارة في تبويب المقارنة.</p><button id="r2">📄 تقرير المقارنة PDF</button></div>
@@ -129,14 +157,23 @@ textarea{font-family:inherit;font-size:14px;padding:8px;border:1px solid var(--l
 </div>
 <p id="msg" style="color:var(--ac);font-weight:700"></p>
 </div>
+<div id="t5" class="tp hide">
+<div class="box"><h3>🤖 مساعد المعلم</h3>
+<p style="color:var(--mut)">يستخدم نفس مزود ومفتاح الذكاء الاصطناعي المضبوطين في قسم الاستخراج بالأعلى. الطلبات مجمّعة ومحفوظة مؤقتاً لتوفير حصة المزود المجاني: تحليل الفصل في طلب واحد، وتعليقات الفصل كله في طلب واحد.</p>
+<p style="color:#e4572e;font-size:13px">⚠ خصوصية: عند الضغط على أي زر هنا تُرسل أسماء الطلاب ودرجاتهم (بدون أرقام هوية) إلى المزود المختار. تأكد من موافقة المدرسة قبل استخدام بيانات حقيقية.</p>
+<div class="row"><button id="ta1">📈 تحليل الفصل المختار</button><button id="ta2">💬 تعليقات وخطط دعم للفصل كله</button><button id="ta3">✉ رسالة ولي أمر للطالب المختار</button><span id="tas" style="color:var(--ac);font-weight:700"></span></div>
+<div id="taout" style="margin-top:14px"></div></div>
+</div>
 </div>
 </main>
 <div id="rpbox"></div>
 <script>
 const $=s=>document.querySelector(s),C=['#0e7c86','#f59e0b','#e4572e','#4f46e5','#10b981','#8b5cf6'];
-let D=null,ch={},MAX=100,PASS=50,SUP=60;
+let D=null,ch={},MAX=100,PASS=50,SUP=60,SUBMAX={},BAND=[90,80,65],SORT={k:'t',dir:-1},AICACHE={},COPY=[];
 const GN=['ممتاز','جيد جداً','جيد','مقبول','راسب'],GC=['#10b981','#0e7c86','#4f46e5','#f59e0b','#e4572e'];
-const G=p=>p>=90?0:p>=80?1:p>=65?2:p>=PASS?3:4;
+const G=p=>p>=BAND[0]?0:p>=BAND[1]?1:p>=BAND[2]?2:p>=PASS?3:4;
+const subMax=x=>SUBMAX[x]>0?SUBMAX[x]:MAX;
+const pct=(r,x)=>r.s[x]==null?null:r.s[x]/subMax(x)*100;
 const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
 const sdv=a=>{const m=avg(a);return Math.sqrt(avg(a.map(x=>(x-m)**2)))};
 const med=a=>{const s=[...a].sort((x,y)=>x-y),n=s.length;return n?n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2:0};
@@ -270,7 +307,39 @@ Claude API (مدفوع)|Claude API (paid)
 ملاحظات الذكاء الاصطناعي (راجعها)|AI notes (please review)
 راجع الجدول قبل الاعتماد: الذكاء الاصطناعي قد يخطئ في الخط اليدوي أو الصور غير الواضحة.|Review the table before approving: AI may misread handwriting or unclear images.
 ✅ اعتماد وتحليل|✅ Approve and analyze
-⬇ تحميل كـ Excel للمراجعة|⬇ Download as Excel to review`.split('\n').map(l=>l.split('|')));
+⬇ تحميل كـ Excel للمراجعة|⬇ Download as Excel to review
+Groq (مجاني)|Groq (free)
+OpenRouter (مجاني)|OpenRouter (free)
+اختيار صورة الشعار|Choose logo image
+اختيار ملفات الدرجات|Choose grades files
+📂 تحميل بيانات جديدة|📂 Load new data
+🗑 مسح البيانات|🗑 Clear data
+🏫 إعدادات المدرسة والتقرير|🏫 School and report settings
+الفصل الدراسي|Term / semester
+مثال: الفصل الدراسي الأول|e.g. First semester
+اسم المعلم|Teacher name
+تاريخ التقرير|Report date
+الدرجة العظمى لكل مادة|Max score per subject
+حدود التقديرات %|Grade band thresholds %
+ممتاز من|Excellent from
+جيد جداً من|Very good from
+جيد من|Good from
+والمقبول من حد النجاح.|Pass starts at the pass mark.
+🤖 مساعد المعلم|🤖 Teacher assistant
+ابحث بالاسم أو رقم الهوية...|Search by name or ID...
+اضغط عنوان أي عمود للفرز، ويمكنك تعديل أي درجة مباشرة في الجدول.|Click any column header to sort; you can edit any score directly in the table.
+دليل الألوان:|Color legend:
+منخفض|Low
+متوسط|Medium
+مرتفع|High
+📈 تحليل الفصل المختار|📈 Analyze selected class
+💬 تعليقات وخطط دعم للفصل كله|💬 Comments and support plans for the whole class
+✉ رسالة ولي أمر للطالب المختار|✉ Parent message for selected student
+نسخ|Copy
+تعليق المعلم|Teacher comment
+خطة الدعم|Support plan
+تحليل الفصل|Class analysis
+رسالة ولي الأمر|Parent message`.split('\n').map(l=>l.split('|')));
 function trText(t){
  if(EN[t])return EN[t];let m;
  if(m=t.match(/^تقرير أداء (.+)$/))return 'Performance report: '+trText(m[1]);
@@ -305,14 +374,17 @@ function parse(aoa){
  D={rows,subs:subs.map(u=>u.n),cls:[...new Set(rows.map(r=>r.cls))]};
  const mx=Math.max(...rows.flatMap(r=>Object.values(r.s).filter(v=>v!=null)));
  MAX=mx<=10?10:mx<=20?20:mx<=50?50:100;$('#max').value=MAX;
- $('#fc').innerHTML='<option value="all">كل الفصول</option>'+D.cls.map(c=>`<option>${c}</option>`).join('');
- $('#cc').innerHTML=D.cls.map((c,i)=>`<label><input type="checkbox" value="${c}" ${i<4?'checked':''}> ${c}</label>`).join('');
- $('#app').classList.remove('hide');render();
+ $('#fc').innerHTML='<option value="all">كل الفصول</option>'+D.cls.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');
+ $('#cc').innerHTML=D.cls.map((c,i)=>`<label><input type="checkbox" value="${esc(c)}" ${i<4?'checked':''}> ${esc(c)}</label>`).join('');
+ SUBMAX=Object.fromEntries(D.subs.map(x=>[x,MAX]));buildSubMax();
+ $('#app').classList.remove('hide');$('#upbox').classList.add('hide');$('#ai').classList.add('hide');$('#newrow').classList.remove('hide');render();
 }
-function calc(){D.rows.forEach(r=>{const v=Object.values(r.s).filter(x=>x!=null);r.t=v.length?avg(v)/MAX*100:0});
+function buildSubMax(){$('#submax').innerHTML=D.subs.map(x=>`<label>${esc(x)} <input type="number" min="1" data-sub="${esc(x)}" value="${subMax(x)}" style="width:75px"></label>`).join('');
+ document.querySelectorAll('#submax input').forEach(i=>i.onchange=()=>{const v=+i.value;if(!(v>=1)){$('#banderr').textContent='الدرجة العظمى لكل مادة يجب أن تكون 1 على الأقل.';i.value=subMax(i.dataset.sub);return}$('#banderr').textContent='';SUBMAX[i.dataset.sub]=v;render()})}
+function calc(){D.rows.forEach(r=>{const v=D.subs.map(x=>pct(r,x)).filter(x=>x!=null);r.t=v.length?avg(v):0});
  D.cls.concat('all').forEach(c=>{rowsOf(c).sort((a,b)=>b.t-a.t).forEach((r,i)=>{if(c===r.cls||(c==='all'&&D.cls.length===1))r.rk=i+1})})}
 const rowsOf=c=>c==='all'?D.rows:D.rows.filter(r=>r.cls===c);
-const subAvg=(rows,s)=>avg(rows.map(r=>r.s[s]).filter(v=>v!=null))/MAX*100;
+const subAvg=(rows,s)=>avg(rows.map(r=>pct(r,s)).filter(v=>v!=null));
 function st(rows){const t=rows.map(r=>r.t);return{n:rows.length,m:avg(t),md:med(t),sd:sdv(t),mx:Math.max(...t),mn:Math.min(...t),ps:t.filter(x=>x>=PASS).length/(t.length||1)*100}}
 const gd=rows=>GN.map((_,i)=>rows.filter(r=>G(r.t)===i).length);
 function mk(id,cfg){ch[id]&&ch[id].destroy();cfg.options=Object.assign({maintainAspectRatio:false,color:getComputedStyle(document.body).color},cfg.options||{});ch[id]=new Chart($('#'+id),cfg)}
@@ -333,7 +405,7 @@ function dash(){
  const sa=D.subs.map(x=>subAvg(rows,x));
  mk('c3',{type:'bar',data:{labels:D.subs,datasets:[{label:tr('المتوسط %'),data:sa,backgroundColor:D.subs.map((_,i)=>C[i%6]),borderRadius:6}]},options:Object.assign({plugins:{legend:{display:false}}},yOpt)});
  mk('c4',{type:'radar',data:{labels:D.subs,datasets:[{label:tr('المتوسط %'),data:sa,backgroundColor:'rgba(14,124,134,.25)',borderColor:C[0]}]},options:radarOpt});
- const tb=(l)=>`<table><tr><th>#</th><th>رقم الهوية</th><th>الطالب</th><th>الفصل</th><th>النسبة</th></tr>${l.map((r,i)=>`<tr><td>${i+1}</td><td>${r.id}</td><td>${r.name}</td><td>${r.cls}</td><td><b>${f(r.t)}%</b></td></tr>`).join('')||'<tr><td colspan=5>لا يوجد</td></tr>'}</table>`;
+ const tb=(l)=>`<table><tr><th>#</th><th>رقم الهوية</th><th>الطالب</th><th>الفصل</th><th>النسبة</th></tr>${l.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.id)}</td><td>${esc(r.name)}</td><td>${esc(r.cls)}</td><td><b>${f(r.t)}%</b></td></tr>`).join('')||'<tr><td colspan=5>لا يوجد</td></tr>'}</table>`;
  $('#top').innerHTML=tb([...rows].sort((a,b)=>b.t-a.t).slice(0,5));
  $('#sp').innerHTML=tb(rows.filter(r=>r.t<SUP).sort((a,b)=>a.t-b.t).slice(0,10));
  stuInit();
@@ -348,27 +420,41 @@ function cmp(){
 function cmpTable(cs){
  const S=cs.map(c=>st(rowsOf(c)));const best=Math.max(...S.map(s=>s.m));
  return `<table><tr><th>الفصل</th><th>الطلاب</th><th>المتوسط</th><th>الوسيط</th><th>الانحراف</th><th>الأعلى</th><th>الأقل</th><th>النجاح</th></tr>`+
- cs.map((c,i)=>{const s=S[i];return `<tr><td><b>${c}</b></td><td>${s.n}</td><td style="font-weight:700;${s.m===best?'color:#10b981':''}">${f(s.m)}%</td><td>${f(s.md)}</td><td>${f(s.sd)}</td><td>${f(s.mx)}</td><td>${f(s.mn)}</td><td>${f(s.ps)}%</td></tr>`}).join('')+'</table>';
+ cs.map((c,i)=>{const s=S[i];return `<tr><td><b>${esc(c)}</b></td><td>${s.n}</td><td style="font-weight:700;${s.m===best?'color:#10b981':''}">${f(s.m)}%</td><td>${f(s.md)}</td><td>${f(s.sd)}</td><td>${f(s.mx)}</td><td>${f(s.mn)}</td><td>${f(s.ps)}%</td></tr>`}).join('')+'</table>';
 }
 function stuInit(){
  const rows=rowsOf($('#fc').value);const cur=$('#ss').value;
- $('#ss').innerHTML=rows.map((r,i)=>`<option value="${D.rows.indexOf(r)}">${r.id?r.id+' - ':''}${r.name} — ${r.cls}</option>`).join('');
+ $('#ss').innerHTML=rows.map(r=>`<option value="${D.rows.indexOf(r)}">${esc(r.id?r.id+' - ':'')}${esc(r.name)} — ${esc(r.cls)}</option>`).join('');
  if(cur&&[...$('#ss').options].some(o=>o.value===cur))$('#ss').value=cur;
  stu();
- const hc=v=>`background:hsla(${Math.max(0,Math.min(120,(v-30)*1.7))},70%,50%,.35)`;
- $('#hm').innerHTML=`<table><tr><th>الهوية</th><th>الطالب</th>${D.subs.map(s=>`<th>${s}</th>`).join('')}<th>النسبة</th></tr>`+
-  rows.map(r=>`<tr><td>${r.id}</td><td style="text-align:right">${r.name}</td>${D.subs.map(s=>{const v=r.s[s];return v==null?'<td>-</td>':`<td style="${hc(v/MAX*100)}">${v}</td>`}).join('')}<td><b>${f(r.t)}%</b></td></tr>`).join('')+'</table>';
+ hmRender();repSel();
 }
+function hmRender(){
+ if(!D)return;const q=($('#hmq').value||'').trim();
+ let rows=rowsOf($('#fc').value).filter(r=>!q||r.name.includes(q)||String(r.id).includes(q));
+ const k=SORT.k;rows=[...rows].sort((a,b)=>{const va=k==='t'?a.t:k==='name'?a.name:pct(a,k),vb=k==='t'?b.t:k==='name'?b.name:pct(b,k);
+  if(typeof va==='string')return SORT.dir*va.localeCompare(vb,'ar');return SORT.dir*((va==null?-1:va)-(vb==null?-1:vb))});
+ const hc=v=>`background:hsla(${Math.max(0,Math.min(120,(v-30)*1.7))},70%,50%,.35)`;
+ const arrow=x=>SORT.k===x?(SORT.dir<0?' ▼':' ▲'):'';
+ $('#hm').innerHTML=`<table><tr><th>الهوية</th><th class="sortable" data-sort="name">الطالب${arrow('name')}</th>${D.subs.map(x=>`<th class="sortable" data-sort="${esc(x)}">${esc(x)}${arrow(x)}</th>`).join('')}<th class="sortable" data-sort="t">النسبة${arrow('t')}</th></tr>`+
+  rows.map(r=>`<tr><td>${esc(r.id)}</td><td style="text-align:right">${esc(r.name)}</td>${D.subs.map(x=>{const v=r.s[x];return `<td style="${v==null?'':hc(pct(r,x))}"><input class="score" type="number" min="0" max="${subMax(x)}" step="any" value="${v==null?'':v}" data-idx="${D.rows.indexOf(r)}" data-sub="${esc(x)}" aria-label="${esc(r.name)} ${esc(x)}"></td>`}).join('')}<td><b>${f(r.t)}%</b></td></tr>`).join('')+'</table>';
+ document.querySelectorAll('#hm th.sortable').forEach(th=>th.onclick=()=>{const kk=th.dataset.sort;if(SORT.k===kk)SORT.dir*=-1;else SORT={k:kk,dir:kk==='name'?1:-1};hmRender()});
+ document.querySelectorAll('#hm input.score').forEach(i=>i.onchange=()=>{const r=D.rows[+i.dataset.idx],x=i.dataset.sub,v=i.value.trim();
+  if(v!==''&&(!( +v>=0)||+v>subMax(x))){alert('الدرجة يجب أن تكون بين 0 و '+subMax(x)+' لمادة '+x);i.value=r.s[x]==null?'':r.s[x];return}
+  r.s[x]=v===''?null:+v;render()});
+}
+function repSel(){if(!D)return;const c=$('#fc').value,r=D.rows[+$('#ss').value];
+ $('#repsel').innerHTML='المختار حالياً — الفصل: <b>'+esc(c==='all'?'كل الفصول':c)+'</b> • فصول المقارنة: <b>'+esc(sel().join('، ')||'لا يوجد')+'</b> • الطالب: <b>'+esc(r?r.name+' ('+r.cls+')':'لا يوجد')+'</b>'}
 function stu(){
  const r=D.rows[+$('#ss').value];if(!r)return;const cl=rowsOf(r.cls);
- mk('s1',{type:'radar',data:{labels:D.subs,datasets:[{label:r.name,data:D.subs.map(s=>r.s[s]==null?0:r.s[s]/MAX*100),backgroundColor:'rgba(245,158,11,.3)',borderColor:C[1]},{label:tr('متوسط الفصل'),data:D.subs.map(s=>subAvg(cl,s)),borderColor:C[0],backgroundColor:'transparent'}]},options:radarOpt});
+ mk('s1',{type:'radar',data:{labels:D.subs,datasets:[{label:r.name,data:D.subs.map(s=>pct(r,s)||0),backgroundColor:'rgba(245,158,11,.3)',borderColor:C[1]},{label:tr('متوسط الفصل'),data:D.subs.map(s=>subAvg(cl,s)),borderColor:C[0],backgroundColor:'transparent'}]},options:radarOpt});
  $('#sd').innerHTML=stuTable(r,cl);
 }
 function badge(p){return `<span class="bd" style="background:${GC[G(p)]}">${GN[G(p)]}</span>`}
 function stuTable(r,cl){
  return `<table><tr><th>المادة</th><th>الدرجة</th><th>النسبة</th><th>متوسط الفصل</th><th>الفرق</th><th>التقدير</th></tr>`+D.subs.map(s=>{
-  const v=r.s[s];if(v==null)return `<tr><td>${s}</td><td colspan=5>-</td></tr>`;const p=v/MAX*100,a=subAvg(cl,s),d=p-a;
-  return `<tr><td>${s}</td><td>${v}/${MAX}</td><td>${f(p)}%</td><td>${f(a)}%</td><td style="color:${d>=0?'#10b981':'#e4572e'};font-weight:700">${d>=0?'+':''}${f(d)}</td><td>${badge(p)}</td></tr>`}).join('')+'</table>';
+  const v=r.s[s];if(v==null)return `<tr><td>${esc(s)}</td><td colspan=5>-</td></tr>`;const p=pct(r,s),a=subAvg(cl,s),d=p-a;
+  return `<tr><td>${esc(s)}</td><td>${v}/${subMax(s)}</td><td>${f(p)}%</td><td>${f(a)}%</td><td style="color:${d>=0?'#10b981':'#e4572e'};font-weight:700">${d>=0?'+':''}${f(d)}</td><td>${badge(p)}</td></tr>`}).join('')+'</table>';
 }
 
 // ---------- PDF ----------
@@ -376,10 +462,12 @@ function cimg(cfg,w,h){const cv=document.createElement('canvas');cv.width=w;cv.h
  cfg.options=Object.assign({animation:false,responsive:false,devicePixelRatio:2,color:'#475569'},cfg.options||{});
  const c=new Chart(cv,cfg);const u=cv.toDataURL('image/png');c.destroy();return u}
 const lt={scales:{y:{min:0,max:100}}};
-function head(t,s){return `<div class="rh"><div class="ti">${LOGO?`<img class="lg" src="${LOGO}">`:''}<div><h1>${t}</h1><p>${s}</p></div></div><div class="rd">${$('#school').value||'تقرير تحليل الدرجات'}<br>${new Date().toLocaleDateString(LANG==='en'?'en-GB':'ar-EG')}</div></div>`}
+function head(t,s){const dt=$('#rdate').value?new Date($('#rdate').value+'T00:00:00'):new Date();
+ const meta=[$('#school').value||'تقرير تحليل الدرجات',$('#term').value,$('#teacher').value?('المعلم: '+$('#teacher').value):'',dt.toLocaleDateString(LANG==='en'?'en-GB':'ar-EG')].filter(Boolean).map(esc).join('<br>');
+ return `<div class="rh"><div class="ti">${LOGO?`<img class="lg" src="${LOGO}">`:''}<div><h1>${esc(t)}</h1><p>${esc(s)}</p></div></div><div class="rd">${meta}</div></div>`}
 function rcards(a){return `<div class="rcs">${a.map(([l,v,k])=>`<div class="rc" style="background:${k}"><small>${l}</small><b>${v}</b></div>`).join('')}</div>`}
 function foot(){return '<div class="rf">أُنشئ بواسطة محلل درجات الطلاب</div>'}
-function mini(l){return `<table><tr><th>#</th><th>الطالب</th><th>النسبة</th></tr>${l.map((r,i)=>`<tr><td>${i+1}</td><td>${r.name}</td><td>${f(r.t)}%</td></tr>`).join('')||'<tr><td colspan=3>لا يوجد</td></tr>'}</table>`}
+function mini(l){return `<table><tr><th>#</th><th>الطالب</th><th>النسبة</th></tr>${l.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.name)}</td><td>${f(r.t)}%</td></tr>`).join('')||'<tr><td colspan=3>لا يوجد</td></tr>'}</table>`}
 function classHTML(c){
  const rows=rowsOf(c),s=st(rows),nm=c==='all'?'كل الفصول':'الفصل '+c;
  const sa=D.subs.map(x=>subAvg(rows,x)),Plc=Chart.defaults;
@@ -388,7 +476,7 @@ function classHTML(c){
  return `<div class="rp">${head('تقرير أداء '+nm,s.n+' طالب')}<div class="rb">`+
  rcards([['المتوسط',f(s.m)+'%',C[0]],['الوسيط',f(s.md)+'%',C[3]],['الأعلى',f(s.mx)+'%',C[4]],['الأقل',f(s.mn)+'%',C[2]],['نسبة النجاح',f(s.ps)+'%','#14213d']])+
  `<h2>أداء المواد</h2><table><tr><th>المادة</th><th>المتوسط</th><th></th><th>أعلى</th><th>أقل</th><th>النجاح</th></tr>`+D.subs.map((x,i)=>{
-  const v=rows.map(r=>r.s[x]).filter(z=>z!=null).map(z=>z/MAX*100);return `<tr><td>${x}</td><td><b>${f(sa[i])}%</b></td><td><span class="bar"><i style="width:${sa[i]}%;background:${C[i%6]}"></i></span></td><td>${f(Math.max(...v))}</td><td>${f(Math.min(...v))}</td><td>${f(v.filter(z=>z>=PASS).length/v.length*100)}%</td></tr>`}).join('')+
+  const v=rows.map(r=>pct(r,x)).filter(z=>z!=null);return `<tr><td>${esc(x)}</td><td><b>${f(sa[i])}%</b></td><td><span class="bar"><i style="width:${sa[i]}%;background:${C[i%6]}"></i></span></td><td>${f(Math.max(...v))}</td><td>${f(Math.min(...v))}</td><td>${f(v.filter(z=>z>=PASS).length/v.length*100)}%</td></tr>`}).join('')+
  `</table><div class="two"><div><h2>توزيع التقديرات</h2><img src="${i1}"></div><div><h2>متوسط المواد</h2><img src="${i2}"></div></div>`+
  `<div class="two"><div><h2>🏆 الأوائل</h2>${mini([...rows].sort((a,b)=>b.t-a.t).slice(0,5))}</div><div><h2>⚠ يحتاجون دعم</h2>${mini(rows.filter(r=>r.t<SUP).sort((a,b)=>a.t-b.t).slice(0,5))}</div></div>`+foot()+'</div></div>';
 }
@@ -399,13 +487,13 @@ function cmpHTML(cs){
  return `<div class="rp">${head('تقرير مقارنة الفصول',cs.join(' • '))}<div class="rb"><h2>ملخص المقارنة</h2>${cmpTable(cs)}<h2>المواد فصل مقابل فصل</h2><img src="${i1}"><h2>الرادار المقارن</h2><img src="${i2}">${foot()}</div></div>`;
 }
 function stuHTML(r){
- const cl=rowsOf(r.cls),p=r.t,sa=D.subs.map(s=>r.s[s]==null?0:r.s[s]/MAX*100),ca=D.subs.map(s=>subAvg(cl,s));
+ const cl=rowsOf(r.cls),p=r.t,sa=D.subs.map(s=>pct(r,s)||0),ca=D.subs.map(s=>subAvg(cl,s));
  const i1=cimg({type:'radar',data:{labels:D.subs,datasets:[{label:r.name,data:sa,backgroundColor:'rgba(245,158,11,.3)',borderColor:C[1]},{label:tr('متوسط الفصل'),data:ca,borderColor:C[0],backgroundColor:'transparent'}]},options:radarOpt},700,340);
  const ix=sa.map((v,i)=>[v,i]).sort((a,b)=>b[0]-a[0]);
  return `<div class="rp">${head('تقرير الطالب: '+r.name,'الفصل '+r.cls+(r.id?' • رقم الهوية: '+r.id:''))}<div class="rb">`+
  rcards([['النسبة الكلية',f(p)+'%',GC[G(p)]],['التقدير',GN[G(p)],'#14213d'],['الترتيب في الفصل',(r.rk||'-')+' من '+cl.length,C[3]],['متوسط الفصل',f(avg(cl.map(x=>x.t)))+'%',C[0]]])+
  `<h2>تفاصيل المواد</h2>${stuTable(r,cl)}<h2>المقارنة بمتوسط الفصل</h2><img src="${i1}">`+
- `<h2>ملاحظات</h2><p>${tr('أقوى مادة')}: <b style="color:#10b981">${D.subs[ix[0][1]]}</b> (${f(ix[0][0])}%) — ${tr('تحتاج دعماً أكثر')}: <b style="color:#e4572e">${D.subs[ix[ix.length-1][1]]}</b> (${f(ix[ix.length-1][0])}%)</p>`+foot()+'</div></div>';
+ `<h2>ملاحظات</h2><p>${tr('أقوى مادة')}: <b style="color:#10b981">${esc(D.subs[ix[0][1]])}</b> (${f(ix[0][0])}%) — ${tr('تحتاج دعماً أكثر')}: <b style="color:#e4572e">${esc(D.subs[ix[ix.length-1][1]])}</b> (${f(ix[ix.length-1][0])}%)</p>`+aiCommentHTML(r)+foot()+'</div></div>';
 }
 async function pdf(htmls,name){
  const m=$('#msg');m.textContent=tr('⏳ جاري إنشاء الملف...');await document.fonts.ready;
@@ -436,10 +524,33 @@ $('#r5').onclick=()=>{
  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(a),tr('النتائج'));XLSX.writeFile(wb,'نتائج-التحليل.xlsx')};
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{
  document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));
- document.querySelectorAll('.tp').forEach(t=>t.classList.toggle('hide',t.id!==b.dataset.t))});
-$('#fc').onchange=dash;$('#ss').onchange=stu;
-$('#cc').onchange=e=>{if(sel().length>4){e.target.checked=false;alert(tr('الحد الأقصى 4 فصول'))}cmp()};
-['max','pass','sup'].forEach(id=>$('#'+id).onchange=()=>{MAX=+$('#max').value||100;PASS=+$('#pass').value;SUP=+$('#sup').value;if(D)render()});
+ document.querySelectorAll('.tp').forEach(t=>t.classList.toggle('hide',t.id!==b.dataset.t));repSel()});
+$('#fc').onchange=dash;$('#ss').onchange=()=>{stu();repSel()};$('#hmq').oninput=hmRender;
+$('#cc').onchange=e=>{if(sel().length>4){e.target.checked=false;alert(tr('الحد الأقصى 4 فصول'))}cmp();repSel()};
+function validSettings(){
+ const mx=+$('#max').value,ps=+$('#pass').value,su=+$('#sup').value;let msg='';
+ if(!(mx>=1))msg='الدرجة العظمى يجب أن تكون 1 على الأقل.';
+ else if(!(ps>=0&&ps<=100))msg='حد النجاح يجب أن يكون بين 0 و 100.';
+ else if(!(su>=0&&su<=100))msg='حد «يحتاج دعم» يجب أن يكون بين 0 و 100.';
+ else if(ps>su)msg='حد النجاح لا يمكن أن يكون أكبر من حد «يحتاج دعم».';
+ $('#seterr').textContent=msg;
+ if(msg){$('#max').value=MAX;$('#pass').value=PASS;$('#sup').value=SUP;return false}
+ const changed=mx!==MAX;validSettings._old=MAX;MAX=mx;PASS=ps;SUP=su;
+ if(D&&changed){const old=validSettings._old;D.subs.forEach(x=>{if(SUBMAX[x]===old)SUBMAX[x]=MAX});buildSubMax()}
+ if(D)render();return true}
+['max','pass','sup'].forEach(id=>$('#'+id).onchange=validSettings);
+function validBands(){const b=[+$('#b0').value,+$('#b1').value,+$('#b2').value];
+ if(b.some(v=>!(v>=0&&v<=100))||!(b[0]>b[1]&&b[1]>b[2]&&b[2]>=PASS)){$('#banderr').textContent='حدود التقديرات يجب أن تكون تنازلية: ممتاز > جيد جداً > جيد ≥ حد النجاح، وكلها بين 0 و 100.';
+  $('#b0').value=BAND[0];$('#b1').value=BAND[1];$('#b2').value=BAND[2];return}
+ $('#banderr').textContent='';BAND=b;if(D)render()}
+['b0','b1','b2'].forEach(id=>$('#'+id).onchange=validBands);
+$('#rdate').value=new Date().toISOString().slice(0,10);
+$('#newdata').onclick=()=>{const open=$('#upbox').classList.contains('hide');$('#upbox').classList.toggle('hide',!open);$('#ai').classList.toggle('hide',!open);if(open)$('#upbox').scrollIntoView({behavior:'smooth'})};
+$('#clear').onclick=()=>{D=null;AI=null;AICACHE={};Object.values(ch).forEach(c=>c&&c.destroy());ch={};
+ $('#app').classList.add('hide');$('#newrow').classList.add('hide');$('#upbox').classList.remove('hide');$('#ai').classList.remove('hide');
+ $('#file').value='';$('#af').value='';$('#afn').textContent='';$('#pt').value='';$('#ap').innerHTML='';$('#taout').innerHTML=''};
+$('#eye').onclick=()=>{const i=$('#ak');i.type=i.type==='password'?'text':'password'};
+$('#af').onchange=e=>{$('#afn').textContent=[...e.target.files].map(f=>f.name).join('، ')};
 $('#dk').onclick=()=>{document.body.classList.toggle('dk');if(D)render()};
 const rd=file=>{const r=new FileReader();r.onload=e=>{const w=XLSX.read(e.target.result,{type:'array'});parse(XLSX.utils.sheet_to_json(w.Sheets[w.SheetNames[0]],{header:1,defval:''}))};r.readAsArrayBuffer(file)};
 $('#drop').onclick=()=>$('#file').click();
@@ -473,38 +584,75 @@ async function blocks(f){
  if(n.endsWith('.pdf'))return[{type:'document',source:{type:'base64',media_type:'application/pdf',data:await b64(f)}}];
  if(/\.(xlsx|xls|csv)$/.test(n)){const w=XLSX.read(await f.arrayBuffer(),{type:'array'});return[{type:'text',text:'File '+f.name+':\n'+w.SheetNames.map(k=>'Sheet '+k+':\n'+XLSX.utils.sheet_to_csv(w.Sheets[k])).join('\n')}]}
  return[{type:'text',text:'File '+f.name+':\n'+await f.text()}]}
-function setPv(){const g=$('#pv').value==='gemini';['gh','gmr','pg'].forEach(i=>$('#'+i).classList.toggle('hide',!g));$('#pc').classList.toggle('hide',g);
- try{localStorage.setItem('pv',$('#pv').value);const k=localStorage.getItem('akey_'+$('#pv').value);$('#ak').value=k||'';$('#sk').checked=!!k}catch(e){}}
+const PVNAME={gemini:'Google Gemini',groq:'Groq',openrouter:'OpenRouter',claude:'Claude'};
+const PVPH={gemini:'AIza...',groq:'gsk_...',openrouter:'sk-or-...',claude:'sk-ant-...'};
+function setPv(){const v=$('#pv').value;
+ const show={gemini:['gh','gmr','pg'],groq:['grh','pgr'],openrouter:['orh','orm','por'],claude:['pc']};
+ ['gh','gmr','pg','grh','pgr','orh','orm','por','pc'].forEach(i=>$('#'+i).classList.toggle('hide',!show[v].includes(i)));
+ $('#ak').placeholder=PVPH[v]||'';
+ try{localStorage.setItem('pv',v);const k=localStorage.getItem('akey_'+v);$('#ak').value=k||'';$('#sk').checked=!!k}catch(e){}}
 $('#pv').onchange=setPv;try{$('#pv').value=localStorage.getItem('pv')||'gemini'}catch(e){}setPv();
-async function gem(key,c){
+function saveKey(){const key=$('#ak').value.trim();try{const kk='akey_'+$('#pv').value;if($('#sk').checked&&key)localStorage.setItem(kk,key);else localStorage.removeItem(kk)}catch(e){}return key}
+const isQuota=e=>e&&(e.status===429||/quota|rate.?limit|too many requests|resource_exhausted/i.test(e.message||''));
+async function gem(key,c,sys,json){
  const parts=c.map(b=>b.type==='text'?{text:b.text}:{inline_data:{mime_type:b.type==='image'?'image/jpeg':'application/pdf',data:b.source.data}});
- const ms=[...new Set([$('#gm').value.trim(),'gemini-3.8-flash','gemini-3.6-flash','gemini-3.5-flash-lite'].filter(Boolean))];let err;
+ const ms=[...new Set([$('#gm').value.trim(),'gemini-3.5-flash-lite','gemini-3.1-flash-lite','gemini-3.8-flash','gemini-3.6-flash'].filter(Boolean))];let err;
  for(const m of ms){
-  const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+m+':generateContent?key='+encodeURIComponent(key),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({systemInstruction:{parts:[{text:SYS}]},contents:[{role:'user',parts}],generationConfig:{responseMimeType:'application/json',maxOutputTokens:32000,temperature:0}})});
-  const j=await r.json();
-  if(r.status===404){err=new Error('model not found: '+m);continue}
-  if(!r.ok)throw new Error(j.error&&j.error.message||r.status);
+  const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+m+':generateContent?key='+encodeURIComponent(key),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({systemInstruction:{parts:[{text:sys||SYS}]},contents:[{role:'user',parts}],generationConfig:Object.assign({maxOutputTokens:32000,temperature:0},json===false?{}:{responseMimeType:'application/json'})})});
+  const j=await r.json().catch(()=>({}));
+  if(r.status===404){err=new Error('model not found: '+m);err.status=404;continue}
+  if(!r.ok){err=new Error(j.error&&j.error.message||('HTTP '+r.status));err.status=r.status;
+   if(r.status===429)continue;throw err}
   const cd=j.candidates&&j.candidates[0];if(!cd||!cd.content)throw new Error(j.promptFeedback&&j.promptFeedback.blockReason||'empty response');
   return{t:cd.content.parts.map(x=>x.text||'').join(''),cut:cd.finishReason==='MAX_TOKENS'}}
- throw err}
+ throw err||new Error('Gemini error')}
+async function oai(pv,key,c,sys){
+ if(c.some(b=>b.type==='document'))throw new Error('ملفات PDF غير مدعومة على '+PVNAME[pv]+' — استخدم Google Gemini لاستخراج الدرجات من ملفات PDF.');
+ const content=c.map(b=>b.type==='text'?{type:'text',text:b.text}:{type:'image_url',image_url:{url:'data:image/jpeg;base64,'+b.source.data}});
+ const url=pv==='groq'?'https://api.groq.com/openai/v1/chat/completions':'https://openrouter.ai/api/v1/chat/completions';
+ const model=pv==='groq'?'qwen/qwen3.8-27b':($('#om').value.trim()||'openrouter/free');
+ const r=await fetch(url,{method:'POST',headers:{'content-type':'application/json','authorization':'Bearer '+key},body:JSON.stringify({model,max_tokens:16000,temperature:0,messages:[{role:'system',content:sys||SYS},{role:'user',content}]})});
+ const j=await r.json().catch(()=>({}));
+ if(!r.ok){const e=new Error((j.error&&j.error.message)||('HTTP '+r.status));e.status=r.status;throw e}
+ const ch0=j.choices&&j.choices[0];if(!ch0)throw new Error('empty response');
+ return{t:ch0.message.content||'',cut:ch0.finish_reason==='length'}}
+async function claudeCall(key,c,sys){
+ const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-sonnet-5-5',max_tokens:16000,system:sys||SYS,messages:[{role:'user',content:c}]})});
+ const j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(j.error&&j.error.message||('HTTP '+r.status));e.status=r.status;throw e}
+ return{t:j.content.filter(b=>b.type==='text').map(b=>b.text).join(''),cut:j.stop_reason==='max_tokens'}}
+async function aiCall(pv,key,c,sys,json){
+ if(pv==='gemini')return gem(key,c,sys,json);
+ if(pv==='claude')return claudeCall(key,c,sys);
+ return oai(pv,key,c,sys)}
 $('#ax').onclick=async()=>{
- const key=$('#ak').value.trim(),st=$('#as');
- if(!key)return alert(tr('أدخل مفتاح API أولاً'));
- try{const kk='akey_'+$('#pv').value;if($('#sk').checked)localStorage.setItem(kk,key);else localStorage.removeItem(kk)}catch(e){}
- st.textContent=tr('⏳ جاري القراءة والاستخراج... قد يستغرق دقيقة');
+ const st=$('#as');st.style.color='#e4572e';
+ const key=$('#ak').value.trim();
+ if(!key){st.textContent='⚠ أدخل مفتاح API أولاً (أو احفظ مفتاحاً لهذا المزود).';$('#ak').focus();return}
+ saveKey();
+ const files=[...$('#af').files],t=$('#pt').value.trim();
+ if(!files.length&&!t){st.textContent='⚠ ارفع ملفاً أو الصق الدرجات أولاً.';return}
+ const pv=$('#pv').value;
+ if((pv==='groq'||pv==='openrouter')&&files.some(f=>f.name.toLowerCase().endsWith('.pdf'))){
+  st.textContent='⚠ ملفات PDF غير مدعومة على '+PVNAME[pv]+' — استخدم Google Gemini لملفات PDF.';return}
+ st.style.color='var(--ac)';st.textContent=tr('⏳ جاري القراءة والاستخراج... قد يستغرق دقيقة');$('#ax').disabled=true;
  try{
-  const c=[];for(const f of $('#af').files)c.push(...await blocks(f));
-  const t=$('#pt').value.trim();if(t)c.push({type:'text',text:'Pasted data:\n'+t});
-  if(!c.length){st.textContent='';return alert(tr('ارفع ملفاً أو الصق الدرجات أولاً'))}
+  const c=[];for(const f of files)c.push(...await blocks(f));
+  if(t)c.push({type:'text',text:'Pasted data:\n'+t});
   c.push({type:'text',text:'Extract all student grades and return the JSON.'});
-  let out,cut=false;
-  if($('#pv').value==='gemini'){const g=await gem(key,c);out=g.t;cut=g.cut}
-  else{const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-sonnet-5-5',max_tokens:16000,system:SYS,messages:[{role:'user',content:c}]})});
-   const j=await r.json();if(!r.ok)throw new Error(j.error&&j.error.message||r.status);out=j.content.filter(b=>b.type==='text').map(b=>b.text).join('');cut=j.stop_reason==='max_tokens'}
-  const m=out.match(/\{[\s\S]*\}/);if(!m)throw new Error('no JSON');
+  let res,used=pv;
+  try{res=await aiCall(pv,key,c)}
+  catch(e){
+   if(!isQuota(e))throw e;
+   let alt=null;try{for(const q of['gemini','groq','openrouter','claude']){if(q!==pv&&localStorage.getItem('akey_'+q)){alt=q;break}}}catch(x){}
+   if(!alt)throw e;
+   st.textContent='⏳ انتهت حصة '+PVNAME[pv]+'، جاري المحاولة بمزود بديل: '+PVNAME[alt]+'...';
+   res=await aiCall(alt,localStorage.getItem('akey_'+alt),c);used=alt}
+  const m=res.t.match(/\{[\s\S]*\}/);if(!m)throw new Error('no JSON');
   AI=JSON.parse(m[0]);if(!AI.students||!AI.students.length)throw new Error('no students');
-  AI.subjects=(AI.subjects||[]).map(cln);AI.trunc=cut;st.textContent='';preview();
- }catch(e){st.textContent='';alert(tr('تعذر الاستخراج')+': '+e.message)}};
+  AI.subjects=(AI.subjects||[]).map(cln);AI.trunc=res.cut;
+  st.textContent='✅ تم الاستخراج بواسطة '+PVNAME[used];preview();
+ }catch(e){st.style.color='#e4572e';st.textContent='⚠ '+tr('تعذر الاستخراج')+': '+e.message}
+ finally{$('#ax').disabled=false}};
 const aoaAI=h=>[h,...AI.students.map(s=>[cln(s.id),cln(s.name),cln(s.class)||'الكل',...AI.subjects.map((k,i)=>{const v=s.scores&&(s.scores[k]!=null?s.scores[k]:s.scores[Object.keys(s.scores)[i]]);return v==null||v===''?'':+v})])];
 function preview(){
  const a=AI,sb=a.subjects;
@@ -515,8 +663,71 @@ function preview(){
  a.students.slice(0,40).map(s=>`<tr><td>${esc(s.id)}</td><td>${esc(s.name)}</td><td>${esc(s.class)}</td>${sb.map((k,i)=>{const v=s.scores&&(s.scores[k]!=null?s.scores[k]:s.scores[Object.keys(s.scores)[i]]);return `<td>${v==null?'-':esc(v)}</td>`}).join('')}</tr>`).join('')+'</table></div>'+
  `<p style="color:var(--mut);font-size:13px">راجع الجدول قبل الاعتماد: الذكاء الاصطناعي قد يخطئ في الخط اليدوي أو الصور غير الواضحة.</p><div class="row"><button id="ok">✅ اعتماد وتحليل</button><button id="dx" class="g" style="color:var(--ac)">⬇ تحميل كـ Excel للمراجعة</button></div>`;
  $('#ok').onclick=()=>{parse(aoaAI(['رقم الهوية','اسم الطالب','الفصل',...sb]));
-  if(D&&+a.max_score>0){MAX=+a.max_score;$('#max').value=MAX;render()}$('#app').scrollIntoView({behavior:'smooth'})};
+  if(D&&+a.max_score>0){MAX=+a.max_score;$('#max').value=MAX;D.subs.forEach(x=>SUBMAX[x]=MAX);buildSubMax();render()}$('#app').scrollIntoView({behavior:'smooth'})};
  $('#dx').onclick=()=>{const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(aoaAI(TH().slice(0,3).concat(sb))),'AI');XLSX.writeFile(wb,'extracted-grades.xlsx')}}
+
+// ---------- مساعد المعلم ----------
+const TASYS='You are an experienced school teacher assistant. Write in clear, warm, professional Arabic (Egyptian-friendly Modern Standard Arabic) unless asked otherwise. Be specific to the numbers given, never invent data, and keep it practical for a teacher.';
+function hashStr(x){let h=5381;for(let i=0;i<x.length;i++)h=((h<<5)+h+x.charCodeAt(i))>>>0;return h.toString(36)}
+function classKey(c){const rows=rowsOf(c);return c+'_'+hashStr(JSON.stringify(rows.map(r=>[r.name,r.cls,D.subs.map(x=>r.s[x])])))}
+function aiCommentHTML(r){
+ for(const k in AICACHE){const st=(AICACHE[k].students||[]).find(x=>x.name===r.name);
+  if(st)return `<h2>تعليق المعلم</h2><p>${esc(st.comment||'')}</p>`+(st.support_plan?`<h2>خطة الدعم</h2><p>${esc(st.support_plan)}</p>`:'')}
+ return ''}
+async function taCall(prompt,json){
+ const key=$('#ak').value.trim();
+ if(!key)throw new Error('أدخل مفتاح API في قسم الاستخراج بالأعلى أولاً (افتحه من زر «تحميل بيانات جديدة»).');
+ saveKey();
+ const pv=$('#pv').value;
+ try{return (await aiCall(pv,key,[{type:'text',text:prompt}],TASYS,!!json)).t}
+ catch(e){
+  if(!isQuota(e))throw e;
+  let alt=null;try{for(const q of['gemini','groq','openrouter','claude']){if(q!==pv&&localStorage.getItem('akey_'+q)){alt=q;break}}}catch(x){}
+  if(!alt)throw e;
+  $('#tas').textContent='⏳ انتهت حصة '+PVNAME[pv]+'، جاري المحاولة بمزود بديل: '+PVNAME[alt]+'...';
+  return (await aiCall(alt,localStorage.getItem('akey_'+alt),[{type:'text',text:prompt}],TASYS,!!json)).t}}
+function copyBtn(text,label){COPY.push(text);return `<button class="g" style="color:var(--ac)" onclick="navigator.clipboard.writeText(COPY[${COPY.length-1}]);this.textContent='✅ تم النسخ'">${label||'نسخ'}</button>`}
+async function taRun(btn,fn){const st=$('#tas');st.style.color='var(--ac)';st.textContent='⏳ جاري العمل... قد يستغرق دقيقة';
+ ['ta1','ta2','ta3'].forEach(i=>$('#'+i).disabled=true);
+ try{await fn();st.textContent='✅ تم'}
+ catch(e){st.style.color='#e4572e';st.textContent='⚠ '+e.message}
+ finally{['ta1','ta2','ta3'].forEach(i=>$('#'+i).disabled=false)}}
+function classStatsText(c){const rows=rowsOf(c),s=st(rows);
+ const top=[...rows].sort((a,b)=>b.t-a.t).slice(0,5).map(r=>r.name+' ('+f(r.t)+'%)').join('، ');
+ const sup=rows.filter(r=>r.t<SUP).sort((a,b)=>a.t-b.t).map(r=>r.name+' ('+f(r.t)+'%)').join('، ')||'لا يوجد';
+ return 'الفصل: '+(c==='all'?'كل الفصول':c)+'\nعدد الطلاب: '+s.n+'، المتوسط: '+f(s.m)+'%، الوسيط: '+f(s.md)+'، الانحراف المعياري: '+f(s.sd)+'، الأعلى: '+f(s.mx)+'%، الأقل: '+f(s.mn)+'%، نسبة النجاح: '+f(s.ps)+'%\n'+
+ 'متوسط كل مادة: '+D.subs.map(x=>x+' '+f(subAvg(rows,x))+'%').join('، ')+'\n'+
+ 'توزيع التقديرات: '+GN.map((g,i)=>g+' '+gd(rows)[i]).join('، ')+'\nالأوائل: '+top+'\nيحتاجون دعم (أقل من '+SUP+'%): '+sup}
+$('#ta1').onclick=()=>taRun('ta1',async()=>{
+ if(!D)throw new Error('حمّل بيانات الدرجات أولاً.');
+ const c=$('#fc').value;
+ const out=await taCall('حلّل أداء هذا الفصل بناءً على الإحصائيات التالية فقط، واكتب: 1) نقاط القوة 2) المواد الأضعف وأسباب محتملة 3) توصيات عملية للمعلم في الحصص القادمة 4) ملخص من سطرين للإدارة.\n\n'+classStatsText(c));
+ $('#taout').innerHTML='<h3>تحليل الفصل</h3><div class="aitext">'+esc(out)+'</div><div class="row" style="margin-top:10px">'+copyBtn(out,'نسخ التحليل')+'</div>'});
+$('#ta2').onclick=()=>taRun('ta2',async()=>{
+ if(!D)throw new Error('حمّل بيانات الدرجات أولاً.');
+ const c=$('#fc').value,key=classKey(c);
+ let data=AICACHE[key];
+ if(!data){try{const saved=localStorage.getItem('aicache_'+key);if(saved)data=JSON.parse(saved)}catch(e){}}
+ if(!data){
+  const rows=rowsOf(c);
+  const list=rows.map(r=>r.name+' | النسبة '+f(r.t)+'% | '+D.subs.map(x=>x+': '+(pct(r,x)==null?'-':f(pct(r,x))+'%')).join('، ')).join('\n');
+  const out=await taCall('لكل طالب في القائمة التالية اكتب تعليقاً قصيراً مشجعاً ومحدداً (جملتان كحد أقصى) وخطة دعم عملية قصيرة (خطوتان أو ثلاث) تركز على أضعف مواده. أعد ONLY JSON بهذا الشكل بالضبط بدون أي نص آخر: {"students":[{"name":"...","comment":"...","support_plan":"..."}]} مع الحفاظ على الأسماء كما هي.\n\nالمواد: '+D.subs.join('، ')+'\n'+list,true);
+  const m=out.match(/\{[\s\S]*\}/);if(!m)throw new Error('لم يرجع الذكاء الاصطناعي نتيجة صالحة، حاول مرة أخرى.');
+  data=JSON.parse(m[0]);if(!data.students||!data.students.length)throw new Error('لم يرجع الذكاء الاصطناعي تعليقات صالحة.');
+  try{localStorage.setItem('aicache_'+key,JSON.stringify(data))}catch(e){}}
+ AICACHE[key]=data;
+ $('#taout').innerHTML='<h3>تعليقات وخطط دعم — '+esc(c==='all'?'كل الفصول':c)+'</h3><div class="wrap"><table><tr><th>الطالب</th><th>تعليق المعلم</th><th>خطة الدعم</th><th></th></tr>'+
+  data.students.map(x=>'<tr><td style="text-align:right"><b>'+esc(x.name)+'</b></td><td style="text-align:right">'+esc(x.comment||'')+'</td><td style="text-align:right">'+esc(x.support_plan||'')+'</td><td>'+copyBtn((x.comment||'')+'\n'+(x.support_plan||''))+'</td></tr>').join('')+
+  '</table></div><p style="color:var(--mut);font-size:13px">النتيجة محفوظة مؤقتاً لهذا الفصل والبيانات، والضغط مرة أخرى لن يستهلك من الحصة. ستظهر التعليقات أيضاً داخل تقرير كل طالب PDF.</p>'});
+$('#ta3').onclick=()=>taRun('ta3',async()=>{
+ if(!D)throw new Error('حمّل بيانات الدرجات أولاً.');
+ const r=D.rows[+$('#ss').value];if(!r)throw new Error('اختر طالباً من تبويب الطلاب أولاً.');
+ const cl=rowsOf(r.cls);
+ const info='الطالب: '+r.name+'، الفصل: '+r.cls+'، النسبة الكلية: '+f(r.t)+'% ('+GN[G(r.t)]+')، الترتيب في الفصل: '+(r.rk||'-')+' من '+cl.length+'، متوسط الفصل: '+f(avg(cl.map(x=>x.t)))+'%\n'+
+  D.subs.map(x=>x+': '+(pct(r,x)==null?'-':f(pct(r,x))+'%')+' (متوسط الفصل '+f(subAvg(cl,x))+'%)').join('، ');
+ const out=await taCall('اكتب رسالة قصيرة ومهذبة لولي أمر هذا الطالب بناءً على البيانات التالية فقط: ابدأ بتحية، اذكر نقاط القوة، ثم ما يحتاج دعماً وكيف يمكن للأسرة المساعدة في البيت، واختم بشكر. اكتب الرسالة بالعربية أولاً ثم نفس الرسالة بالإنجليزية تحت عنوان English.\n\n'+info);
+ $('#taout').innerHTML='<h3>رسالة ولي الأمر — '+esc(r.name)+'</h3><div class="aitext">'+esc(out)+'</div><div class="row" style="margin-top:10px">'+copyBtn(out,'نسخ الرسالة')+'</div>'});
+
 $('#lg').onclick=()=>{LANG=LANG==='en'?'ar':'en';try{localStorage.setItem('lang',LANG)}catch(e){}$('#lg').textContent=LANG==='en'?'🌐 العربية':'🌐 English';applyLang();if(D)render()};
 $('#lg').textContent=LANG==='en'?'🌐 العربية':'🌐 English';applyLang();
 </script>
