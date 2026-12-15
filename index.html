@@ -91,8 +91,9 @@ details.box summary{cursor:pointer;font-weight:700;font-size:16px}
 <label>اسم المدرسة <input type="text" id="school" placeholder="اختياري"></label>
 <span>شعار المدرسة</span><label class="filebtn g" for="logo">اختيار صورة الشعار</label><input type="file" id="logo" accept="image/*" class="hide"><img id="lp" alt="الشعار" style="height:40px;display:none;border-radius:6px"><button class="g" id="nl" style="color:var(--mut)">حذف الشعار</button>
 </div>
-<p class="err" id="seterr"></p><p style="color:var(--mut);margin:10px 0 0;font-size:13px">ترتيب الأعمدة في الملف: رقم الهوية، اسم الطالب، الفصل، ثم درجات المواد.</p>
+<p class="err" id="seterr"></p><p style="color:var(--mut);margin:10px 0 0;font-size:13px">ارفع ملف مدرستك كما هو بأي تنسيق: سأحدد الأسماء والفصول والدرجات ومكوناتها (واجب، كويز، حضور...) تلقائياً، وتراجع الخريطة قبل الاعتماد. لا حاجة لأي نموذج معين.</p>
 </section>
+<section class="box hide" id="mapbox"></section>
 <details class="box" id="ai"><summary style="cursor:pointer;font-weight:700;font-size:17px">🤖 استخراج الدرجات بالذكاء الاصطناعي (أي صيغة)</summary>
 <p style="color:var(--mut)">ارفع صورة أو PDF أو ملف Excel بأي تنسيق، أو الصق الدرجات كنص، وسيستخلصها الذكاء الاصطناعي ويحوّلها لجدول جاهز للتحليل.</p>
 <div class="row"><label>المزود <select id="pv"><option value="gemini">Google Gemini (مجاني)</option><option value="groq">Groq (مجاني)</option><option value="openrouter">OpenRouter (مجاني)</option><option value="claude">Claude API (مدفوع)</option></select></label><label>مفتاح API <input type="password" id="ak" placeholder="AIza..." style="width:260px;direction:ltr" autocomplete="off"><button type="button" class="g" id="eye" style="color:var(--ac)" title="إظهار / إخفاء المفتاح">👁</button></label><label><input type="checkbox" id="sk"> حفظ المفتاح على هذا الجهاز</label></div>
@@ -116,7 +117,7 @@ details.box summary{cursor:pointer;font-weight:700;font-size:16px}
 <h3 style="margin-top:16px">الدرجة العظمى لكل مادة</h3><div class="row" id="submax"></div>
 <h3 style="margin-top:16px">حدود التقديرات %</h3><div class="row"><label>ممتاز من <input type="number" id="b0" value="90" style="width:70px"></label><label>جيد جداً من <input type="number" id="b1" value="80" style="width:70px"></label><label>جيد من <input type="number" id="b2" value="65" style="width:70px"></label><span style="color:var(--mut);font-size:13px">والمقبول من حد النجاح.</span></div>
 <p class="err" id="banderr"></p></details>
-<div class="tabs" id="tabs"><button data-t="t1" class="on">لوحة التحليل</button><button data-t="t2">مقارنة الفصول</button><button data-t="t3">الطلاب</button><button data-t="t4">التقارير</button><button data-t="t5">🤖 مساعد المعلم</button></div>
+<div class="tabs" id="tabs"><button data-t="t1" class="on">لوحة التحليل</button><button data-t="t2">مقارنة الفصول</button><button data-t="t3">الطلاب</button><button data-t="t4">التقارير</button><button data-t="t6">🧩 تحليل المكونات</button><button data-t="t5">🤖 مساعد المعلم</button></div>
 
 <div id="t1" class="tp">
 <div class="row" style="margin-bottom:12px"><b>الفصل:</b><select id="fc"></select></div>
@@ -156,6 +157,23 @@ details.box summary{cursor:pointer;font-weight:700;font-size:16px}
 <div class="box"><h3>تصدير إلى Excel</h3><p style="color:var(--mut)">الدرجات والنسب والتقدير والترتيب.</p><button id="r5">⬇ تصدير Excel</button></div>
 </div>
 <p id="msg" style="color:var(--ac);font-weight:700"></p>
+</div>
+<div id="t6" class="tp hide">
+<div class="box"><h3>🧩 تحليل مكونات الدرجات</h3>
+<p style="color:var(--mut)">كل مكون (واجب، كويز، حضور، مشاركة، اختبارات...) له تحليله الخاص، حسب الفصل المختار في لوحة التحليل.</p>
+<div class="grid g2">
+<div><h3>متوسط كل مكون</h3><div class="ch"><canvas id="k1"></canvas></div></div>
+<div><h3>أنواع المكونات: فصل مقابل فصل</h3><div class="ch"><canvas id="k2"></canvas></div></div>
+</div></div>
+<div class="box"><h3>جدول المكونات</h3><div class="wrap" id="kt"></div></div>
+<div class="box"><div class="row"><b>تفاصيل مكون:</b><select id="ksel" style="min-width:240px"></select></div>
+<div class="cards" id="kcards" style="margin-top:14px"></div>
+<div class="grid g2">
+<div><h3>توزيع الدرجات</h3><div class="ch"><canvas id="k3"></canvas></div></div>
+<div><h3>توزيع التقديرات</h3><div class="ch"><canvas id="k4"></canvas></div></div>
+<div><h3>🏆 الأوائل في المكون</h3><div class="wrap" id="ktop"></div></div>
+<div><h3>⚠ يحتاجون دعم في المكون</h3><div class="wrap" id="kweak"></div></div>
+</div></div>
 </div>
 <div id="t5" class="tp hide">
 <div class="box"><h3>🤖 مساعد المعلم</h3>
@@ -362,6 +380,124 @@ function applyLang(){
 let _pend=0;new MutationObserver(()=>{if(!_pend){_pend=1;requestAnimationFrame(()=>{_pend=0;applyLang()})}}).observe(document.body,{childList:true,subtree:true});
 
 // ---------- البيانات ----------
+// ---------- الاستيراد المرن: أي تنسيق Excel ----------
+// دوال نقية (بدون DOM) لاكتشاف بنية أي ملف درجات مهما اختلف تنسيق المدرسة.
+const COMP_TYPES=[['homework','الواجب'],['quiz','الكويز'],['attendance','الحضور'],['participation','المشاركة والنشاط'],['monthly','الاختبار الشهري'],['midterm','اختبار منتصف الفصل'],['final','الاختبار النهائي'],['project','المشروع'],['practical','العملي'],['oral','الشفهي'],['subject','درجة مادة'],['total','المجموع']];
+const compLabel=t=>(COMP_TYPES.find(x=>x[0]===t)||[])[1]||t;
+function normNum(v){if(v==null||v==='')return null;if(typeof v==='number')return isFinite(v)?v:null;
+ let s=String(v).trim().replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[%٪,،]/g,'').replace(/\s/g,'');
+ if(s===''||s==='-'||s==='—')return null;const n=parseFloat(s);return isNaN(n)?null:n}
+const normTxt=v=>String(v==null?'':v).trim().replace(/\s+/g,' ');
+const KW={
+ id:/هوية|هويه|رقم الطالب|رقم القيد|الكود|student\s*id|\bid\b|code/i,
+ name:/اسم الطالب|اسم الطالبة|الطالب|الطالبة|الاسم|student\s*name|\bname\b/i,
+ cls:/الفصل|فصل|الشعبة|شعبة|الصف|class|section|grade/i,
+ ignore:/ملاحظ|توقيع|ترتيب|تقدير|نسبة|نسبه|rank|grade\s*letter|notes?|comment|ولي الأمر|هاتف|جوال|phone/i,
+ total:/المجموع|مجموع|الكلي|الإجمالي|اجمالي|total|المعدل|المتوسط العام/i};
+function compOf(label){const s=String(label||'');
+ if(/واجب|homework|\bh\.?w\b/i.test(s))return'homework';
+ if(/كويز|quiz|اختبار قصير|اختبار سريع/i.test(s))return'quiz';
+ if(/حضور|غياب|attendance|absen/i.test(s))return'attendance';
+ if(/مشاركة|نشاط|participation|activity/i.test(s))return'participation';
+ if(/شهري|monthly|period/i.test(s))return'monthly';
+ if(/منتصف|نصفي|midterm|mid-term/i.test(s))return'midterm';
+ if(/نهائي|final/i.test(s))return'final';
+ if(/مشروع|project/i.test(s))return'project';
+ if(/عملي|practical|lab/i.test(s))return'practical';
+ if(/شفهي|oral/i.test(s))return'oral';
+ if(KW.total.test(s))return'total';
+ return'subject'}
+function guessMax(label,vals){const m=String(label).match(/(?:من|\/|\(|max\.?\s*)\s*(\d+(?:\.\d+)?)/i);
+ if(m&&+m[1]>0)return+m[1];
+ let vv=vals.filter(v=>v!=null).sort((a,b)=>a-b);if(!vv.length)return 100;
+ if(vv.length>=4){const md=vv[Math.floor(vv.length/2)];const f=vv.filter(v=>v<=Math.max(md*2,md+10));if(f.length>=3)vv=f}
+ const mx=Math.max(...vv);if(!mx)return 100;
+ const common=[5,10,15,20,25,30,40,50,60,100,200];
+ for(const c of common)if(mx<=c)return c;
+ return Math.ceil(mx/50)*50}
+function isTotalRow(name){return/^(المجموع|الإجمالي|الاجمالي|المتوسط|المعدل|total|average|sum)/i.test(normTxt(name))}
+function detectSheet(aoa,sheetName){
+ aoa=(aoa||[]).map(r=>(r||[]).map(c=>c==null?'':c));
+ const W=Math.max(0,...aoa.map(r=>r.length));if(!W||aoa.length<2)return null;
+ aoa=aoa.map(r=>{const x=r.slice();while(x.length<W)x.push('');return x});
+ // اختيار صف العناوين: أعلى درجة كلمات مفتاحية + كثافة أرقام أسفله
+ let best=null;
+ for(let hr=0;hr<Math.min(15,aoa.length-1);hr++){
+  const row=aoa[hr].map(normTxt),filled=row.filter(Boolean);
+  if(filled.length<2)continue;
+  let score=0;
+  row.forEach(c=>{if(!c)return;
+   if(KW.name.test(c))score+=6;else if(KW.id.test(c))score+=4;else if(KW.cls.test(c))score+=4;
+   else if(compOf(c)!=='subject')score+=4;else if(isNaN(normNum(c)))score+=1.5});
+  const below=aoa.slice(hr+1,hr+16);
+  let num=0,cells=0;
+  below.forEach(r=>r.forEach(c=>{if(normTxt(c)){cells++;if(normNum(c)!=null)num++}}));
+  if(cells)score+= (num/cells)*6;
+  // صف عنوان المدرسة (خلية واحدة طويلة) ليس عناوين
+  if(filled.length===1)score-=10;
+  if(!best||score>best.score)best={hr,score}}
+ if(!best)return null;
+ const hr=best.hr;
+ // عناوين من صفين: صف التجميع فوق العناوين (اسم المادة فوق مكوناتها)
+ let group=null;
+ if(hr>0){const above=aoa[hr-1].map(normTxt),filled=above.filter(Boolean);
+  if(filled.length>=2&&filled.length<W){group=[];let last='';
+   for(let i=0;i<W;i++){if(above[i])last=above[i];group.push(last)}}}
+ const headers=aoa[hr].map((c,i)=>{let h=normTxt(c);
+  if(group&&group[i]&&h&&group[i]!==h&&!KW.name.test(h)&&!KW.id.test(h)&&!KW.cls.test(h))h=group[i]+' - '+h;
+  return h});
+ const data=aoa.slice(hr+1).filter(r=>r.some(c=>normTxt(c)));
+ if(!data.length)return null;
+ const cols=[];
+ for(let i=0;i<W;i++){
+  const vals=data.map(r=>normNum(r[i])),nums=vals.filter(v=>v!=null);
+  const texts=data.map(r=>normTxt(r[i])).filter(Boolean);
+  cols.push({i,header:headers[i]||('عمود '+(i+1)),numRatio:texts.length?nums.length/texts.length:0,
+   uniq:new Set(texts).size,avgLen:texts.length?texts.reduce((a,t)=>a+t.length,0)/texts.length:0,
+   max:guessMax(headers[i],nums),sample:texts.slice(0,3)})}
+ let nameCol=cols.find(c=>KW.name.test(c.header)&&c.numRatio<.5);
+ if(!nameCol)nameCol=cols.filter(c=>c.numRatio<.3&&c.uniq>=Math.min(3,data.length*.5)).sort((a,b)=>b.avgLen-a.avgLen)[0];
+ if(!nameCol)return null;
+ const idCol=cols.find(c=>c!==nameCol&&KW.id.test(c.header));
+ const clsCol=cols.find(c=>c!==nameCol&&c!==idCol&&KW.cls.test(c.header)&&c.numRatio<.9);
+ cols.forEach(c=>{
+  if(c===nameCol)c.role='name';else if(c===idCol)c.role='id';else if(c===clsCol)c.role='class';
+  else if(KW.ignore.test(c.header))c.role='ignore';
+  else if(c.numRatio>=.5){c.comp=compOf(c.header);c.role=c.comp==='total'?'total':'grade'}
+  else c.role='ignore';
+  if(c.role==='grade'&&!c.comp)c.comp=compOf(c.header)});
+ // فصل افتراضي من صفوف العنوان أو اسم الورقة
+ let defCls='';
+ for(let r=0;r<hr;r++){const t=aoa[r].map(normTxt).join(' ');
+  const m=t.match(/(?:الفصل|الشعبة|class|section)\s*[:：]?\s*([^\s|،,]+(?:\s*\/\s*[^\s|،,]+)?)/i);
+  if(m){defCls=m[1].trim();break}}
+ if(!defCls&&sheetName&&!/sheet|ورقة|درجات|grades/i.test(sheetName))defCls=sheetName;
+ const rows=data.filter(r=>{const n=normTxt(r[nameCol.i]);return n&&!isTotalRow(n)&&normNum(n)==null});
+ if(!rows.length)return null;
+ return{sheet:sheetName||'',headerRow:hr,cols,rows,defCls,score:best.score}}
+function buildFromMaps(maps){
+ // maps: [{det, cols:[{i,header,role,comp,max}]}] بعد تأكيد المعلم
+ const subs=[],subMeta={},byKey=new Map(),rows=[];
+ maps.forEach(({det,cols})=>{
+  const nameC=cols.find(c=>c.role==='name'),idC=cols.find(c=>c.role==='id'),clsC=cols.find(c=>c.role==='class');
+  const gradeCols=cols.filter(c=>c.role==='grade');
+  const totals=cols.filter(c=>c.role==='total');
+  const use=gradeCols.length?gradeCols:totals;
+  use.forEach(c=>{let label=c.header.trim()||'درجة';
+   if(subs.includes(label)&&subMeta[label].comp!==c.comp)label=label+' ('+compLabel(c.comp)+')';
+   c.label=label;
+   if(!subs.includes(label)){subs.push(label);subMeta[label]={comp:c.comp||compOf(label),max:+c.max>0?+c.max:100}}});
+  det.rows.forEach(r=>{
+   const name=normTxt(r[nameC.i]);if(!name)return;
+   const cls=clsC?normTxt(r[clsC.i])||det.defCls||'الكل':det.defCls||'الكل';
+   const id=idC?normTxt(r[idC.i]):'';
+   const key=(id||name)+'|'+cls;
+   let row=byKey.get(key);
+   if(!row){row={id,name,cls,s:{}};byKey.set(key,row);rows.push(row)}
+   use.forEach(c=>{const v=normNum(r[c.i]);if(v!=null)row.s[c.label]=v})})});
+ rows.forEach(r=>subs.forEach(s=>{if(r.s[s]==null)r.s[s]=null}));
+ return{rows,subs,subMeta,cls:[...new Set(rows.map(r=>r.cls))]}}
+
 function parse(aoa){
  aoa=aoa.filter(r=>r&&r.length);const h=aoa[0].map(x=>String(x??'').trim());
  const ix=h.findIndex(x=>/هوية|هويه|id|رقم/i.test(x)),ni=h.findIndex((x,i)=>i!==ix&&/اسم|name/i.test(x)),N=ni>=0?ni:(ix===0?1:0),
@@ -371,7 +507,7 @@ function parse(aoa){
  const rows=aoa.slice(1).filter(r=>r[N]).map(r=>({id:ix>=0?String(r[ix]).trim():'',name:String(r[N]),cls:ci>=0?String(r[ci]):'الكل',
   s:Object.fromEntries(subs.map(u=>[u.n,r[u.i]===''||r[u.i]==null||isNaN(+r[u.i])?null:+r[u.i]]))}));
  if(!rows.length||!subs.length){alert(tr('لم أجد درجات. تأكد من وجود أعمدة: رقم الهوية، اسم الطالب، الفصل، ثم درجات المواد.'));return}
- D={rows,subs:subs.map(u=>u.n),cls:[...new Set(rows.map(r=>r.cls))]};
+ D={rows,subs:subs.map(u=>u.n),cls:[...new Set(rows.map(r=>r.cls))],comp:Object.fromEntries(subs.map(u=>[u.n,compOf(u.n)]))};
  const mx=Math.max(...rows.flatMap(r=>Object.values(r.s).filter(v=>v!=null)));
  MAX=mx<=10?10:mx<=20?20:mx<=50?50:100;$('#max').value=MAX;
  $('#fc').innerHTML='<option value="all">كل الفصول</option>'+D.cls.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');
@@ -394,7 +530,7 @@ const radarOpt={scales:{r:{min:0,max:100,ticks:{stepSize:25,backdropColor:'trans
 const yOpt={scales:{y:{min:0,max:100}}};
 
 // ---------- العرض ----------
-function render(){calc();sc();dash();cmp();stuInit()}
+function render(){calc();sc();dash();cmp();stuInit();compTab()}
 function dash(){
  const c=$('#fc').value,rows=rowsOf(c),s=st(rows);
  $('#cards').innerHTML=[['عدد الطلاب',s.n,C[3]],['المتوسط',f(s.m)+'%',C[0]],['الوسيط',f(s.md)+'%',C[5]],['الانحراف المعياري',f(s.sd),C[1]],['الأعلى',f(s.mx)+'%',C[4]],['الأقل',f(s.mn)+'%',C[2]],['نسبة النجاح',f(s.ps)+'%',C[4]]]
@@ -548,11 +684,121 @@ $('#rdate').value=new Date().toISOString().slice(0,10);
 $('#newdata').onclick=()=>{const open=$('#upbox').classList.contains('hide');$('#upbox').classList.toggle('hide',!open);$('#ai').classList.toggle('hide',!open);if(open)$('#upbox').scrollIntoView({behavior:'smooth'})};
 $('#clear').onclick=()=>{D=null;AI=null;AICACHE={};Object.values(ch).forEach(c=>c&&c.destroy());ch={};
  $('#app').classList.add('hide');$('#newrow').classList.add('hide');$('#upbox').classList.remove('hide');$('#ai').classList.remove('hide');
- $('#file').value='';$('#af').value='';$('#afn').textContent='';$('#pt').value='';$('#ap').innerHTML='';$('#taout').innerHTML=''};
+ $('#mapbox').classList.add('hide');$('#file').value='';$('#af').value='';$('#afn').textContent='';$('#pt').value='';$('#ap').innerHTML='';$('#taout').innerHTML=''};
 $('#eye').onclick=()=>{const i=$('#ak');i.type=i.type==='password'?'text':'password'};
 $('#af').onchange=e=>{$('#afn').textContent=[...e.target.files].map(f=>f.name).join('، ')};
 $('#dk').onclick=()=>{document.body.classList.toggle('dk');if(D)render()};
-const rd=file=>{const r=new FileReader();r.onload=e=>{const w=XLSX.read(e.target.result,{type:'array'});parse(XLSX.utils.sheet_to_json(w.Sheets[w.SheetNames[0]],{header:1,defval:''}))};r.readAsArrayBuffer(file)};
+
+// ---------- واجهة تأكيد خريطة الأعمدة ----------
+let PENDING=null;
+function showMapping(maps,fileName){
+ PENDING=maps;
+ const roleOpts=[['grade','درجة / مكون'],['name','اسم الطالب'],['id','رقم الهوية'],['class','الفصل'],['total','مجموع (يُستبعد)'],['ignore','تجاهل']];
+ $('#mapbox').innerHTML=`<h3>🧭 فهمت بنية الملف${fileName?' «'+esc(fileName)+'»':''} — راجع وعدّل ثم اعتمد</h3>
+ <p style="color:var(--mut);font-size:13px">لا حاجة لنموذج معين: حددت الأسماء والفصول والدرجات ومكوناتها (واجب، كويز، حضور...) من ملف مدرستك كما هو. غيّر أي عمود من القوائم لو أخطأت.</p>`+
+ maps.map((m,mi)=>`<h4 style="margin:14px 0 6px">ورقة: ${esc(m.det.sheet||('ورقة '+(mi+1)))} — ${m.det.rows.length} طالب${m.det.defCls?' — فصل افتراضي: '+esc(m.det.defCls):''}</h4>
+ <div class="wrap"><table><tr><th>العمود في ملفك</th><th>أمثلة</th><th>هو</th><th>نوع المكون</th><th>الدرجة العظمى</th></tr>`+
+ m.cols.map((c,ci)=>`<tr><td style="text-align:right"><b>${esc(c.header)}</b></td><td style="color:var(--mut)">${esc(c.sample.join('، '))}</td>
+ <td><select data-m="${mi}" data-c="${ci}" data-f="role">${roleOpts.map(([v,l])=>`<option value="${v}"${c.role===v?' selected':''}>${l}</option>`).join('')}</select></td>
+ <td><select data-m="${mi}" data-c="${ci}" data-f="comp">${COMP_TYPES.map(([v,l])=>`<option value="${v}"${(c.comp||'subject')===v?' selected':''}>${l}</option>`).join('')}</select></td>
+ <td><input type="number" min="1" style="width:75px" data-m="${mi}" data-c="${ci}" data-f="max" value="${c.max}"></td></tr>`).join('')+
+ `</table></div>`).join('')+
+ `<div class="row" style="margin-top:14px"><button id="mapok">✅ اعتماد والتحليل</button>
+ <button id="mapai" class="g" style="color:var(--ac)">🤖 تحسين الخريطة بالذكاء الاصطناعي</button>
+ <span id="mapst" style="color:var(--ac);font-weight:700"></span></div>
+ <p style="color:var(--mut);font-size:12px">زر الذكاء الاصطناعي اختياري: يرسل عناوين الأعمدة فقط (بدون أسماء أو درجات طلاب) للمزود المضبوط في قسم الاستخراج، والنتيجة محفوظة مؤقتاً لنفس العناوين.</p>`;
+ $('#mapbox').classList.remove('hide');$('#mapbox').scrollIntoView({behavior:'smooth'});
+ $('#mapbox').querySelectorAll('select,input').forEach(el=>el.onchange=()=>{
+  const c=PENDING[+el.dataset.m].cols[+el.dataset.c];
+  c[el.dataset.f]=el.dataset.f==='max'?+el.value:el.value;
+  if(el.dataset.f==='comp'&&el.value==='total')c.role='total';
+  if(el.dataset.f==='role'&&el.value==='grade'&&c.comp==='total')c.comp='subject'});
+ $('#mapok').onclick=()=>{
+  const built=buildFromMaps(PENDING);
+  if(!built.rows.length||!built.subs.length){$('#mapst').style.color='#e4572e';$('#mapst').textContent='⚠ لم أجد درجات: تأكد أن عموداً واحداً على الأقل مضبوط على «درجة / مكون» وعموداً على «اسم الطالب».';return}
+  $('#mapbox').classList.add('hide');loadBuilt(built);$('#app').scrollIntoView({behavior:'smooth'})};
+ $('#mapai').onclick=aiMapping}
+async function aiMapping(){
+ const st=$('#mapst');st.style.color='#e4572e';
+ const key=$('#ak').value.trim();
+ if(!key){st.textContent='⚠ أدخل مفتاح API في قسم الاستخراج بالذكاء الاصطناعي أولاً، أو اعتمد الخريطة الحالية.';return}
+ saveKey();
+ const heads=PENDING.map(m=>m.cols.map(c=>c.header));
+ const cacheKey='mapcache_'+hashStr(JSON.stringify(heads));
+ let out=null;try{const s=localStorage.getItem(cacheKey);if(s)out=JSON.parse(s)}catch(e){}
+ if(!out){
+  st.style.color='var(--ac)';st.textContent='⏳ جاري مراجعة العناوين بالذكاء الاصطناعي...';$('#mapai').disabled=true;
+  try{
+   const prompt='You map spreadsheet column headers from a school grades file (Arabic or English, any school layout) to roles. Headers per sheet: '+JSON.stringify(heads)+
+   '\nReturn ONLY JSON: {"sheets":[[{"role":"name|id|class|grade|total|ignore","comp":"homework|quiz|attendance|participation|monthly|midterm|final|project|practical|oral|subject|total","max":number|null},...],...]} with one entry per header in order. "max" is the maximum score if implied by the header (e.g. /20, من ١٠), else null.';
+   const txt=await taCall(prompt,true);
+   const m=txt.match(/\{[\s\S]*\}/);if(!m)throw new Error('نتيجة غير صالحة');
+   out=JSON.parse(m[0]);
+   try{localStorage.setItem(cacheKey,JSON.stringify(out))}catch(e){}
+  }catch(e){st.textContent='⚠ '+e.message;$('#mapai').disabled=false;return}
+  $('#mapai').disabled=false}
+ (out.sheets||[]).forEach((cols,mi)=>{if(!PENDING[mi])return;
+  cols.forEach((a,ci)=>{const c=PENDING[mi].cols[ci];if(!c||!a)return;
+   if(a.role)c.role=a.role;if(a.comp)c.comp=a.comp;if(+a.max>0)c.max=+a.max})});
+ showMapping(PENDING,'');$('#mapst').textContent='✅ حسّن الذكاء الاصطناعي الخريطة — راجعها ثم اعتمد.'}
+function loadBuilt(built){
+ D={rows:built.rows,subs:built.subs,cls:built.cls,comp:Object.fromEntries(built.subs.map(s=>[s,built.subMeta[s].comp]))};
+ SUBMAX=Object.fromEntries(built.subs.map(s=>[s,built.subMeta[s].max]));
+ MAX=Math.max(...Object.values(SUBMAX));$('#max').value=MAX;
+ $('#fc').innerHTML='<option value="all">كل الفصول</option>'+D.cls.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');
+ $('#cc').innerHTML=D.cls.map((c,i)=>`<label><input type="checkbox" value="${esc(c)}" ${i<4?'checked':''}> ${esc(c)}</label>`).join('');
+ buildSubMax();
+ $('#app').classList.remove('hide');$('#upbox').classList.add('hide');$('#ai').classList.add('hide');$('#newrow').classList.remove('hide');render()}
+const rd=file=>{const r=new FileReader();r.onload=e=>{
+ try{const w=XLSX.read(e.target.result,{type:'array'});
+  const maps=w.SheetNames.map(n=>{const det=detectSheet(XLSX.utils.sheet_to_json(w.Sheets[n],{header:1,defval:''}),n);
+   return det?{det,cols:det.cols}:null}).filter(Boolean);
+  if(!maps.length){alert('لم أستطع فهم بنية هذا الملف. جرّب قسم الاستخراج بالذكاء الاصطناعي بالأسفل، فهو يقرأ أي تنسيق.');return}
+  showMapping(maps,file.name);
+ }catch(err){alert('تعذر قراءة الملف: '+err.message)}};r.readAsArrayBuffer(file)};
+
+// ---------- تحليل مكونات الدرجات ----------
+function compStats(rows,label){
+ const vals=rows.map(r=>pct(r,label)).filter(v=>v!=null);
+ const pairs=rows.map(r=>[r,pct(r,label)]).filter(x=>x[1]!=null).sort((a,b)=>b[1]-a[1]);
+ return{n:vals.length,m:avg(vals),md:med(vals),sd:sdv(vals),
+  mx:vals.length?Math.max(...vals):0,mn:vals.length?Math.min(...vals):0,
+  bands:GN.map((_,i)=>vals.filter(v=>G(v)===i).length),
+  top:pairs.slice(0,5),weak:pairs.filter(x=>x[1]<SUP).slice(-10).reverse()}}
+function compTab(){
+ if(!D)return;
+ const rows=rowsOf($('#fc').value);
+ const types=[...new Set(D.subs.map(s=>(D.comp||{})[s]||compOf(s)))];
+ // متوسط كل مكون (عمود) + مقارنة الأنواع عبر الفصول
+ mk('k1',{type:'bar',data:{labels:D.subs,datasets:[{label:tr('المتوسط %'),data:D.subs.map(s=>compStats(rows,s).m),
+  backgroundColor:D.subs.map(s=>C[types.indexOf((D.comp||{})[s]||compOf(s))%6]),borderRadius:6}]},
+  options:Object.assign({plugins:{legend:{display:false}}},yOpt)});
+ const cs=D.cls.slice(0,6);
+ const k2ds=cs.map((c,i)=>({label:c,borderRadius:5,backgroundColor:C[i%6],
+  data:types.map(t=>{const cols=D.subs.filter(s=>((D.comp||{})[s]||compOf(s))===t);
+   return avg(cols.map(s=>compStats(rowsOf(c),s).m))})}));
+ mk('k2',{type:'bar',data:{labels:types.map(compLabel),datasets:k2ds},options:yOpt});
+ $('#kt').innerHTML='<table><tr><th>المكون</th><th>النوع</th><th>العظمى</th><th>الطلاب</th><th>المتوسط</th><th>الوسيط</th><th>الانحراف</th><th>الأعلى</th><th>الأقل</th><th>'+GN.join('</th><th>')+'</th></tr>'+
+  D.subs.map(s=>{const a=compStats(rows,s),t=(D.comp||{})[s]||compOf(s);
+   return `<tr><td style="text-align:right"><b>${esc(s)}</b></td><td>${compLabel(t)}</td><td>${subMax(s)}</td><td>${a.n}</td><td style="font-weight:700">${f(a.m)}%</td><td>${f(a.md)}</td><td>${f(a.sd)}</td><td>${f(a.mx)}</td><td>${f(a.mn)}</td>${a.bands.map(b=>`<td>${b}</td>`).join('')}</tr>`}).join('')+'</table>';
+ const selEl=$('#ksel'),cur=selEl.value;
+ selEl.innerHTML=D.subs.map(s=>`<option value="${esc(s)}">${esc(s)} — ${compLabel((D.comp||{})[s]||compOf(s))}</option>`).join('');
+ if(D.subs.includes(cur))selEl.value=cur;
+ compDetail()}
+function compDetail(){
+ if(!D||!$('#ksel').value)return;
+ const s=$('#ksel').value,rows=rowsOf($('#fc').value),a=compStats(rows,s);
+ $('#kcards').innerHTML=[['المتوسط',f(a.m)+'%',C[0]],['الوسيط',f(a.md)+'%',C[5]],['الانحراف المعياري',f(a.sd),C[1]],
+  ['الأعلى',f(a.mx)+'%',C[4]],['الأقل',f(a.mn)+'%',C[2]],['يحتاجون دعم',a.weak.length,C[2]]]
+  .map(([x,y,k])=>`<div class="card" style="border-top:4px solid ${k}"><small>${x}</small><b>${y}</b></div>`).join('');
+ const bins=Array(10).fill(0);rows.forEach(r=>{const v=pct(r,s);if(v!=null)bins[Math.min(9,Math.floor(v/10))]++});
+ mk('k3',{type:'bar',data:{labels:bins.map((_,i)=>`${i*10}-${i*10+10}`),datasets:[{label:tr('عدد الطلاب'),data:bins,backgroundColor:C[0],borderRadius:6}]},options:{plugins:{legend:{display:false}}}});
+ mk('k4',{type:'doughnut',data:{labels:GN.map(tr),datasets:[{data:a.bands,backgroundColor:GC}]}});
+ const tb=l=>`<table><tr><th>#</th><th>الطالب</th><th>الفصل</th><th>${esc(s)}</th></tr>`+
+  l.map(([r,v],i)=>`<tr><td>${i+1}</td><td style="text-align:right">${esc(r.name)}</td><td>${esc(r.cls)}</td><td><b>${f(v)}%</b></td></tr>`).join('')+'</table>';
+ $('#ktop').innerHTML=tb(a.top);$('#kweak').innerHTML=a.weak.length?tb(a.weak):'<p style="color:var(--mut)">لا يوجد طلاب تحت حد الدعم في هذا المكون 🎉</p>'}
+
+$('#ksel').onchange=compDetail;
 $('#drop').onclick=()=>$('#file').click();
 $('#file').onchange=e=>e.target.files[0]&&rd(e.target.files[0]);
 $('#drop').ondragover=e=>{e.preventDefault();$('#drop').classList.add('on')};
