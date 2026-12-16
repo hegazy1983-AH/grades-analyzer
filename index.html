@@ -117,7 +117,7 @@ details.box summary{cursor:pointer;font-weight:700;font-size:16px}
 <h3 style="margin-top:16px">الدرجة العظمى لكل مادة</h3><div class="row" id="submax"></div>
 <h3 style="margin-top:16px">حدود التقديرات %</h3><div class="row"><label>ممتاز من <input type="number" id="b0" value="90" style="width:70px"></label><label>جيد جداً من <input type="number" id="b1" value="80" style="width:70px"></label><label>جيد من <input type="number" id="b2" value="65" style="width:70px"></label><span style="color:var(--mut);font-size:13px">والمقبول من حد النجاح.</span></div>
 <p class="err" id="banderr"></p></details>
-<div class="tabs" id="tabs"><button data-t="t1" class="on">لوحة التحليل</button><button data-t="t2">مقارنة الفصول</button><button data-t="t3">الطلاب</button><button data-t="t4">التقارير</button><button data-t="t6">🧩 تحليل المكونات</button><button data-t="t5">🤖 مساعد المعلم</button></div>
+<div class="tabs" id="tabs"><button data-t="t1" class="on">لوحة التحليل</button><button data-t="t2">مقارنة الفصول</button><button data-t="t3">الطلاب</button><button data-t="t4">التقارير</button><button data-t="t6">🧩 تحليل المكونات</button><button data-t="t7">🏅 تقرير كوجنيا Cognia</button><button data-t="t5">🤖 مساعد المعلم</button></div>
 
 <div id="t1" class="tp">
 <div class="row" style="margin-bottom:12px"><b>الفصل:</b><select id="fc"></select></div>
@@ -173,6 +173,31 @@ details.box summary{cursor:pointer;font-weight:700;font-size:16px}
 <div><h3>توزيع التقديرات</h3><div class="ch"><canvas id="k4"></canvas></div></div>
 <div><h3>🏆 الأوائل في المكون</h3><div class="wrap" id="ktop"></div></div>
 <div><h3>⚠ يحتاجون دعم في المكون</h3><div class="wrap" id="kweak"></div></div>
+</div></div>
+</div>
+<div id="t7" class="tp hide">
+<div class="box"><h3>🏅 تقرير كوجنيا — النمو في التعلم (معايير 24، 25، 26، 30، 31)</h3>
+<p style="color:var(--mut)">أدلة جاهزة للاعتماد من بياناتك الحالية: ربط بالمعايير، نمو قبل/بعد، اتجاهات، مقارنة فصول، فجوات، خطة تدخل، بحث إجرائي، وتقييم متوازن. البيانات تبقى على جهازك.</p>
+<div class="row"><button id="cgbase">📌 حفظ البيانات الحالية كخط أساس (قبل)</button><button id="cgpdf">📄 تصدير أدلة كوجنيا PDF</button><button id="cgxls">⬇ تصدير أدلة كوجنيا Excel</button><span id="cgmsg" style="color:var(--ac);font-weight:700"></span></div>
+<div class="cards" id="cgcards" style="margin-top:14px"></div>
+<div class="grid g2"><div><h3>النمو: قبل / بعد لكل مكون</h3><div class="ch"><canvas id="cg1"></canvas></div></div>
+<div><h3>التقييم المتوازن: تكويني مقابل ختامي</h3><div class="ch"><canvas id="cg2"></canvas></div></div></div></div>
+<div class="box"><h3>ربط المعايير بالأدلة من بياناتك</h3><div class="wrap" id="cgmap"></div></div>
+<div class="box"><h3>النمو والاتجاهات ومقارنة الفصول</h3><div class="wrap" id="cggrowth"></div><div class="wrap" id="cgcls" style="margin-top:12px"></div></div>
+<div class="box"><h3>الفجوات (أضعف المكونات والفصول والطلاب)</h3><div class="wrap" id="cggaps"></div></div>
+<div class="box"><h3>خطة التدخل (قابلة للتعديل وتدخل في التصدير)</h3>
+<div class="grid g2">
+<label>الفئة المستهدفة<textarea id="cg_target" rows="2" style="width:100%"></textarea></label>
+<label>التدخل والإجراءات<textarea id="cg_action" rows="2" style="width:100%"></textarea></label>
+<label>المسؤول والمدة<textarea id="cg_owner" rows="2" style="width:100%" placeholder="مثال: معلم المادة — 4 أسابيع"></textarea></label>
+<label>مؤشر النجاح وقياس الأثر<textarea id="cg_kpi" rows="2" style="width:100%" placeholder="مثال: رفع متوسط المكون الأضعف 10 نقاط وإعادة القياس"></textarea></label>
+</div></div>
+<div class="box"><h3>قالب البحث الإجرائي (معيار 25)</h3>
+<div class="grid g2">
+<label>سؤال البحث<textarea id="cg_q" rows="2" style="width:100%" placeholder="كيف يؤثر ... في تحصيل ...؟"></textarea></label>
+<label>الفرضية<textarea id="cg_hyp" rows="2" style="width:100%"></textarea></label>
+<label>الأدوات والبيانات<textarea id="cg_tools" rows="2" style="width:100%" placeholder="اختبار قبلي/بعدي، واجبات، كويزات..."></textarea></label>
+<label>النتائج والقرار<textarea id="cg_result" rows="2" style="width:100%"></textarea></label>
 </div></div>
 </div>
 <div id="t5" class="tp hide">
@@ -530,7 +555,7 @@ const radarOpt={scales:{r:{min:0,max:100,ticks:{stepSize:25,backdropColor:'trans
 const yOpt={scales:{y:{min:0,max:100}}};
 
 // ---------- العرض ----------
-function render(){calc();sc();dash();cmp();stuInit();compTab()}
+function render(){calc();sc();dash();cmp();stuInit();compTab();cogniaTab()}
 function dash(){
  const c=$('#fc').value,rows=rowsOf(c),s=st(rows);
  $('#cards').innerHTML=[['عدد الطلاب',s.n,C[3]],['المتوسط',f(s.m)+'%',C[0]],['الوسيط',f(s.md)+'%',C[5]],['الانحراف المعياري',f(s.sd),C[1]],['الأعلى',f(s.mx)+'%',C[4]],['الأقل',f(s.mn)+'%',C[2]],['نسبة النجاح',f(s.ps)+'%',C[4]]]
@@ -661,7 +686,7 @@ $('#r5').onclick=()=>{
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{
  document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));
  document.querySelectorAll('.tp').forEach(t=>t.classList.toggle('hide',t.id!==b.dataset.t));repSel()});
-$('#fc').onchange=dash;$('#ss').onchange=()=>{stu();repSel()};$('#hmq').oninput=hmRender;
+$('#fc').onchange=()=>{dash();compTab();cogniaTab()};$('#ss').onchange=()=>{stu();repSel()};$('#hmq').oninput=hmRender;
 $('#cc').onchange=e=>{if(sel().length>4){e.target.checked=false;alert(tr('الحد الأقصى 4 فصول'))}cmp();repSel()};
 function validSettings(){
  const mx=+$('#max').value,ps=+$('#pass').value,su=+$('#sup').value;let msg='';
@@ -799,6 +824,86 @@ function compDetail(){
  $('#ktop').innerHTML=tb(a.top);$('#kweak').innerHTML=a.weak.length?tb(a.weak):'<p style="color:var(--mut)">لا يوجد طلاب تحت حد الدعم في هذا المكون 🎉</p>'}
 
 $('#ksel').onchange=compDetail;
+
+// ---------- تقرير كوجنيا Cognia (24,25,26,30,31) ----------
+const CG_FORM=['homework','quiz','attendance','participation','project','practical','oral'];
+const CG_SUM=['monthly','midterm','final','subject','total'];
+const cgType=s=>(D.comp||{})[s]||compOf(s);
+function cgData(){
+ const rows=rowsOf($('#fc').value),all=D.rows;
+ const subs=D.subs.map(s=>{const a=compStats(rows,s);return{s,t:cgType(s),m:a.m,n:a.n,weak:a.weak.length,
+   pass:a.n?rows.map(r=>pct(r,s)).filter(v=>v!=null&&v>=PASS).length/a.n*100:0}});
+ const form=subs.filter(x=>CG_FORM.includes(x.t)),summ=subs.filter(x=>CG_SUM.includes(x.t));
+ const fAvg=form.length?avg(form.map(x=>x.m)):null,sAvg=summ.length?avg(summ.map(x=>x.m)):null;
+ const cls=D.cls.map(c=>{const r=rowsOf(c),a=st(r);return{c,n:a.n,m:a.m,ps:a.ps,weak:r.filter(x=>x.t<SUP).length}});
+ let base=null;try{base=JSON.parse(localStorage.getItem('cognia_baseline')||'null')}catch(e){}
+ const cur={date:new Date().toISOString().slice(0,10),overall:st(rows).m,n:rows.length,
+   subs:Object.fromEntries(subs.map(x=>[x.s,+f(x.m)])),cls:Object.fromEntries(cls.map(x=>[x.c,+f(x.m)]))};
+ const growth=subs.map(x=>({s:x.s,before:base&&base.subs[x.s]!=null?base.subs[x.s]:(fAvg!=null&&CG_SUM.includes(x.t)?fAvg:null),
+   after:x.m,src:base?'خط أساس محفوظ':'تقريبي: تكويني→ختامي'}))
+   .map(x=>({...x,delta:x.before==null?null:x.after-x.before}));
+ const weakSubs=[...subs].sort((a,b)=>a.m-b.m).slice(0,3);
+ const weakCls=[...cls].sort((a,b)=>a.m-b.m).slice(0,3);
+ const weakStu=rows.filter(r=>r.t<SUP).sort((a,b)=>a.t-b.t).slice(0,10);
+ return{rows,subs,form,summ,fAvg,sAvg,cls,base,cur,growth,weakSubs,weakCls,weakStu,overall:st(rows)}}
+function cgMapRows(g){return [
+ ['24','استخدام البيانات من مصادر متنوعة في القرار',`${g.rows.length} طالب، ${g.subs.length} مكون، ${g.cls.length} فصل؛ متوسط عام ${f(g.overall.m)}% ونسبة نجاح ${f(g.overall.ps)}%`],
+ ['25','البحث الإجرائي للمعلمين','قالب بحث إجرائي مرفق بسؤال وفرضية وأدوات ونتائج، مبني على الفجوات أدناه'],
+ ['26','تقييم البرامج والظروف لتحسين التدريس',`أضعف مكون: ${g.weakSubs[0]?esc(g.weakSubs[0].s)+' ('+f(g.weakSubs[0].m)+'%)':'—'}؛ أضعف فصل: ${g.weakCls[0]?esc(g.weakCls[0].c)+' ('+f(g.weakCls[0].m)+'%)':'—'}`],
+ ['30','نظام تقييم متوازن: من أجل التعلم وللتعلم',`تكويني ${g.form.length} مكون بمتوسط ${g.fAvg==null?'—':f(g.fAvg)+'%'}؛ ختامي ${g.summ.length} مكون بمتوسط ${g.sAvg==null?'—':f(g.sAvg)+'%'}`],
+ ['31','نمو أكاديمي بتقييمات صادقة وموثوقة',g.base?`مقارنة بخط أساس ${g.base.date}: المتوسط ${f(g.base.overall)}% ← ${f(g.cur.overall)}% (${g.cur.overall>=g.base.overall?'+':''}${f(g.cur.overall-g.base.overall)})`:'احفظ خط أساس الآن ثم أعد القياس بعد التدخل لإثبات النمو قبل/بعد']]}
+function cogniaTab(){
+ if(!D||!$('#cgcards'))return;const g=cgData();
+ $('#cgcards').innerHTML=[['المتوسط العام',f(g.overall.m)+'%',C[0]],['نسبة النجاح',f(g.overall.ps)+'%',C[4]],
+  ['تكويني',g.fAvg==null?'—':f(g.fAvg)+'%',C[3]],['ختامي',g.sAvg==null?'—':f(g.sAvg)+'%',C[1]],
+  ['يحتاجون دعم',g.weakStu.length,C[2]],['خط الأساس',g.base?g.base.date:'غير محفوظ',C[5]]]
+  .map(([x,y,k])=>`<div class="card" style="border-top:4px solid ${k}"><small>${x}</small><b style="font-size:19px">${y}</b></div>`).join('');
+ mk('cg1',{type:'bar',data:{labels:g.growth.map(x=>x.s),datasets:[
+   {label:'قبل',data:g.growth.map(x=>x.before),backgroundColor:'#94a3b8',borderRadius:5},
+   {label:'بعد',data:g.growth.map(x=>x.after),backgroundColor:C[0],borderRadius:5}]},options:yOpt});
+ mk('cg2',{type:'bar',data:{labels:['تكويني (من أجل التعلم)','ختامي (للتعلم)'],
+   datasets:[{data:[g.fAvg,g.sAvg],backgroundColor:[C[3],C[1]],borderRadius:6}]},
+   options:Object.assign({plugins:{legend:{display:false}}},yOpt)});
+ $('#cgmap').innerHTML='<table><tr><th>المعيار</th><th>المطلب</th><th style="text-align:right">الدليل من بياناتك</th></tr>'+
+  cgMapRows(g).map(r=>`<tr><td><b>${r[0]}</b></td><td style="text-align:right">${r[1]}</td><td style="text-align:right">${r[2]}</td></tr>`).join('')+'</table>';
+ $('#cggrowth').innerHTML='<table><tr><th>المكون</th><th>النوع</th><th>قبل %</th><th>بعد %</th><th>النمو</th><th>المصدر</th></tr>'+
+  g.growth.map((x,i)=>`<tr><td style="text-align:right"><b>${esc(x.s)}</b></td><td>${compLabel(g.subs[i].t)}</td><td>${x.before==null?'—':f(x.before)}</td><td><b>${f(x.after)}</b></td><td style="color:${x.delta==null?'inherit':x.delta>=0?'#10b981':'#e4572e'};font-weight:700">${x.delta==null?'—':(x.delta>=0?'+':'')+f(x.delta)}</td><td>${x.src}</td></tr>`).join('')+'</table>';
+ $('#cgcls').innerHTML='<table><tr><th>الفصل</th><th>الطلاب</th><th>المتوسط %</th><th>النجاح %</th><th>يحتاجون دعم</th><th>مقابل خط الأساس</th></tr>'+
+  g.cls.map(x=>{const b=g.base&&g.base.cls[x.c];return `<tr><td><b>${esc(x.c)}</b></td><td>${x.n}</td><td>${f(x.m)}</td><td>${f(x.ps)}</td><td>${x.weak}</td><td>${b==null?'—':(x.m>=b?'+':'')+f(x.m-b)}</td></tr>`}).join('')+'</table>';
+ $('#cggaps').innerHTML='<div class="grid g2"><div><h3>أضعف المكونات</h3><table><tr><th>المكون</th><th>المتوسط</th><th>النجاح</th></tr>'+
+  g.weakSubs.map(x=>`<tr><td style="text-align:right">${esc(x.s)}</td><td>${f(x.m)}%</td><td>${f(x.pass)}%</td></tr>`).join('')+'</table></div>'+
+  '<div><h3>طلاب يحتاجون دعم</h3><table><tr><th>الطالب</th><th>الفصل</th><th>النسبة</th></tr>'+
+  (g.weakStu.map(r=>`<tr><td style="text-align:right">${esc(r.name)}</td><td>${esc(r.cls)}</td><td>${f(r.t)}%</td></tr>`).join('')||'<tr><td colspan=3>لا يوجد 🎉</td></tr>')+'</table></div></div>';
+ const setIf=(id,v)=>{const e=$(id);if(e&&!e.value)e.value=v};
+ setIf('#cg_target',g.weakStu.length?`${g.weakStu.length} طالب تحت حد الدعم (${SUP}%)، خاصة في ${g.weakSubs.map(x=>x.s).join('، ')}`:'لا طلاب تحت حد الدعم حالياً');
+ setIf('#cg_action',`حصص دعم ومراجعة مركزة في ${g.weakSubs[0]?g.weakSubs[0].s:'المكون الأضعف'}، واجبات قصيرة وكويزات تكوينية أسبوعية، ومتابعة فردية للطلاب الأضعف`);
+ setIf('#cg_kpi',`رفع متوسط ${g.weakSubs[0]?g.weakSubs[0].s:'المكون الأضعف'} وخفض عدد من يحتاجون دعم، ثم إعادة القياس ومقارنته بخط الأساس`);
+ setIf('#cg_q',`كيف يؤثر الدعم المركز في ${g.weakSubs[0]?g.weakSubs[0].s:'المكون الأضعف'} في تحصيل الطلاب الذين يحتاجون دعماً؟`);
+}
+const cgVal=id=>{const e=$(id);return e?e.value.trim():''};
+function cogniaHTML(){const g=cgData();
+ return `<div class="rp">${head('تقرير أدلة كوجنيا Cognia','النمو في التعلم — معايير 24، 25، 26، 30، 31')}<div class="rb">`+
+ rcards([['المتوسط',f(g.overall.m)+'%',C[0]],['النجاح',f(g.overall.ps)+'%',C[4]],['تكويني',g.fAvg==null?'—':f(g.fAvg)+'%',C[3]],['ختامي',g.sAvg==null?'—':f(g.sAvg)+'%',C[1]],['يحتاجون دعم',g.weakStu.length,C[2]]])+
+ `<h2>ربط المعايير بالأدلة</h2><table><tr><th>المعيار</th><th>المطلب</th><th>الدليل</th></tr>${cgMapRows(g).map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</table>`+
+ `<h2>النمو قبل / بعد</h2><table><tr><th>المكون</th><th>قبل %</th><th>بعد %</th><th>النمو</th></tr>${g.growth.map(x=>`<tr><td>${esc(x.s)}</td><td>${x.before==null?'—':f(x.before)}</td><td>${f(x.after)}</td><td>${x.delta==null?'—':(x.delta>=0?'+':'')+f(x.delta)}</td></tr>`).join('')}</table>`+
+ `<h2>مقارنة الفصول</h2><table><tr><th>الفصل</th><th>الطلاب</th><th>المتوسط %</th><th>النجاح %</th><th>يحتاجون دعم</th></tr>${g.cls.map(x=>`<tr><td>${esc(x.c)}</td><td>${x.n}</td><td>${f(x.m)}</td><td>${f(x.ps)}</td><td>${x.weak}</td></tr>`).join('')}</table>`+
+ `<h2>الفجوات وخطة التدخل</h2><p>أضعف المكونات: ${g.weakSubs.map(x=>esc(x.s)+' ('+f(x.m)+'%)').join('، ')}</p>`+
+ `<table><tr><th>البند</th><th>التفاصيل</th></tr>${[['الفئة المستهدفة','#cg_target'],['التدخل','#cg_action'],['المسؤول والمدة','#cg_owner'],['مؤشر النجاح','#cg_kpi']].map(([l,id])=>`<tr><td>${l}</td><td>${esc(cgVal(id))||'—'}</td></tr>`).join('')}</table>`+
+ `<h2>البحث الإجرائي (معيار 25)</h2><table><tr><th>البند</th><th>التفاصيل</th></tr>${[['سؤال البحث','#cg_q'],['الفرضية','#cg_hyp'],['الأدوات والبيانات','#cg_tools'],['النتائج والقرار','#cg_result']].map(([l,id])=>`<tr><td>${l}</td><td>${esc(cgVal(id))||'—'}</td></tr>`).join('')}</table>`+
+ foot()+'</div></div>'}
+$('#cgbase').onclick=()=>{const g=cgData();try{localStorage.setItem('cognia_baseline',JSON.stringify(g.cur))}catch(e){}
+ $('#cgmsg').textContent='✅ حُفظ خط الأساس بتاريخ '+g.cur.date;cogniaTab()};
+$('#cgpdf').onclick=()=>pdf([cogniaHTML()],'تقرير-كوجنيا.pdf');
+$('#cgxls').onclick=()=>{const g=cgData(),wb=XLSX.utils.book_new();
+ const add=(name,aoa)=>XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(aoa),name);
+ add('المعايير',[['المعيار','المطلب','الدليل'],...cgMapRows(g)]);
+ add('النمو',[['المكون','النوع','قبل %','بعد %','النمو','المصدر'],...g.growth.map((x,i)=>[x.s,compLabel(g.subs[i].t),x.before==null?'':+f(x.before),+f(x.after),x.delta==null?'':+f(x.delta),x.src])]);
+ add('الفصول',[['الفصل','الطلاب','المتوسط %','النجاح %','يحتاجون دعم'],...g.cls.map(x=>[x.c,x.n,+f(x.m),+f(x.ps),x.weak])]);
+ add('الفجوات',[['أضعف المكونات','المتوسط %','النجاح %'],...g.weakSubs.map(x=>[x.s,+f(x.m),+f(x.pass)]),[],['طالب يحتاج دعم','الفصل','النسبة %'],...g.weakStu.map(r=>[r.name,r.cls,+f(r.t)])]);
+ add('التدخل والبحث',[['البند','التفاصيل'],['الفئة المستهدفة',cgVal('#cg_target')],['التدخل',cgVal('#cg_action')],['المسؤول والمدة',cgVal('#cg_owner')],['مؤشر النجاح',cgVal('#cg_kpi')],['سؤال البحث',cgVal('#cg_q')],['الفرضية',cgVal('#cg_hyp')],['الأدوات',cgVal('#cg_tools')],['النتائج والقرار',cgVal('#cg_result')]]);
+ XLSX.writeFile(wb,'أدلة-كوجنيا.xlsx')};
+
+
 $('#drop').onclick=()=>$('#file').click();
 $('#file').onchange=e=>e.target.files[0]&&rd(e.target.files[0]);
 $('#drop').ondragover=e=>{e.preventDefault();$('#drop').classList.add('on')};
