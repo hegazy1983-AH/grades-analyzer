@@ -176,7 +176,7 @@ details.box summary{cursor:pointer;font-weight:700;font-size:16px}
 </div></div>
 </div>
 <div id="t7" class="tp hide">
-<div class="box"><h3>🏅 تقرير كوجنيا — النمو في التعلم (معايير 24، 25، 26، 30، 31)</h3>
+<div class="box"><h3>🏅 تقرير كوجنيا — النمو في التعلم (معايير 24–31)</h3>
 <p style="color:var(--mut)">أدلة جاهزة للاعتماد من بياناتك الحالية: ربط بالمعايير، نمو قبل/بعد، اتجاهات، مقارنة فصول، فجوات، خطة تدخل، بحث إجرائي، وتقييم متوازن. البيانات تبقى على جهازك.</p>
 <div class="row"><button id="cgbase">📌 حفظ البيانات الحالية كخط أساس (قبل)</button><button id="cgpdf">📄 تصدير أدلة كوجنيا PDF</button><button id="cgxls">⬇ تصدير أدلة كوجنيا Excel</button><span id="cgmsg" style="color:var(--ac);font-weight:700"></span></div>
 <div class="cards" id="cgcards" style="margin-top:14px"></div>
@@ -199,6 +199,47 @@ details.box summary{cursor:pointer;font-weight:700;font-size:16px}
 <label>الأدوات والبيانات<textarea id="cg_tools" rows="2" style="width:100%" placeholder="اختبار قبلي/بعدي، واجبات، كويزات..."></textarea></label>
 <label>النتائج والقرار<textarea id="cg_result" rows="2" style="width:100%"></textarea></label>
 </div></div>
+<div class="box"><h3>✍ مولد سردية كوجنيا (عربي / English)</h3>
+<p style="color:var(--mut)">سردية جاهزة بصيغة الوورك بوك من بياناتك الحالية: نتائج ونمو وفجوات وأسباب جذرية ونظرية عمل وتدخل وأدلة المعايير 24–31. راجعها وعدّل ما بين [ ] قبل الاعتماد، فالأسباب الجذرية تحتاج دليلاً من المدرسة لا من الدرجات وحدها.</p>
+<div class="grid g2">
+<label>الأسباب الجذرية المحتملة (قابلة للتعديل)<textarea id="cg_root" rows="3" style="width:100%" placeholder="مثال: ضعف مهارات أساسية سابقة، تفاوت ممارسات التدريس، غياب متكرر... [أضف الدليل]"></textarea></label>
+<label>نظرية العمل (قابلة للتعديل)<textarea id="cg_theory" rows="3" style="width:100%" placeholder="إذا ... فإن ... لأن ... وسنعرف النجاح عندما ..."></textarea></label>
+</div>
+<div class="row" style="margin-top:12px"><button id="cgnar_ar">✍ توليد السردية بالعربية</button><button id="cgnar_en">✍ Generate narrative in English</button><button id="cgnar_copy">📋 نسخ السردية</button><button id="cgnar_doc">⬇ تصدير Word</button><button id="cgnar_pdf">📄 تصدير PDF</button><span id="cgnar_msg" style="color:var(--ac);font-weight:700"></span></div>
+<textarea id="cg_narrative" rows="20" style="width:100%;margin-top:12px;line-height:1.9" placeholder="اضغط توليد السردية بعد تحميل البيانات، ثم عدّل النص هنا مباشرة قبل النسخ أو التصدير."></textarea>
+</div>
+<div class="box"><h3>📈 لقطات طولية متعددة السنوات (Longitudinal / Cohort)</h3>
+<p style="color:var(--mut)">احفظ لقطة لكل فصل أو سنة بنفس الأدوات، وقارن الحالة والتحسن والنمو عبر الزمن. اللقطات محفوظة على جهازك فقط.</p>
+<div class="row"><input id="cg_snap_label" placeholder="اسم اللقطة: مثال 2025-2026 فصل أول" style="flex:1;min-width:220px"><button id="cg_snap_save">💾 حفظ لقطة الآن</button><button id="cg_snap_clear">🗑 مسح كل اللقطات</button><span id="cg_snap_msg" style="color:var(--ac);font-weight:700"></span></div>
+<div class="ch" style="margin-top:12px"><canvas id="cg3"></canvas></div>
+<div class="wrap" id="cg_snaps" style="margin-top:12px"></div></div>
+<div class="box"><h3>👥 تفكيك الفئات الفرعية والفجوات (Subgroups)</h3>
+<p style="color:var(--mut)">تفكيك تلقائي حسب الفصل ومستوى الأداء وحالة الدعم، وفئات مخصصة (جنس/جنسية/دعم/موهوبون) بسطر لكل فئة: اسم الفئة = اسم طالب، اسم طالب. الفجوة = أعلى متوسط − أدنى متوسط، واتجاهها يقارن بأول وآخر لقطة محفوظة.</p>
+<label>فئات مخصصة (اختياري)<textarea id="cg_subgroups" rows="3" style="width:100%" placeholder="دعم = أحمد محمد، سارة علي&#10;موهوبون = خالد حسن، ليلى سالم"></textarea></label>
+<div class="wrap" id="cg_sub_table" style="margin-top:12px"></div></div>
+<div class="box"><h3>🎯 معايير 27–29 بالكامل</h3>
+<div class="grid g2">
+<label>27) احتياجات المتعلمين والتدخلات<textarea id="cg27" rows="3" style="width:100%"></textarea></label>
+<label>28) أهداف الطلاب ومتابعتها وملفات الإنجاز<textarea id="cg28" rows="3" style="width:100%" placeholder="كيف يضع الطالب هدفاً، ويتابعه، ويراجعه؟ عينات وأدلة..."></textarea></label>
+<label>29) التعلم المهني المرتبط باحتياجات الطلاب<textarea id="cg29" rows="3" style="width:100%"></textarea></label>
+<label>29) متابعة أثر التعلم المهني في الفصول<textarea id="cg29f" rows="3" style="width:100%" placeholder="ملاحظات صفية، أعمال طلاب، إعادة قياس..."></textarea></label>
+</div></div>
+<div class="box"><h3>🧾 حزمة أدلة التقييم EC1–EC4 (درجة 1–4)</h3>
+<div class="wrap" id="cg_ec"></div></div>
+<div class="box"><h3>⭐ التقييم الذاتي للمعايير 24–31 (1–4)</h3>
+<p style="color:var(--mut)">درجة ومبرر وأدلة لكل معيار، محفوظة على جهازك وتدخل في تصدير PDF وExcel.</p>
+<div class="wrap" id="cg_self"></div><p id="cg_self_avg" style="font-weight:700;color:var(--ac)"></p></div>
+<div class="box"><h3>🗂 سجل المصادر والصدق والثبات والتسهيلات</h3>
+<div class="grid g2">
+<label>مصادر البيانات والتقييمات الرسمية<textarea id="cg_src" rows="3" style="width:100%" placeholder="أسماء التقييمات، أيها رسمي/خارجي، تواريخها..."></textarea></label>
+<label>تنظيف البيانات وجودتها<textarea id="cg_clean" rows="3" style="width:100%" placeholder="حجم العينة، القيم المفقودة، التحيز، حدود الاستنتاج..."></textarea></label>
+<label>الصدق والمواءمة (Validity)<textarea id="cg_valid" rows="3" style="width:100%"></textarea></label>
+<label>الثبات (Reliability)<textarea id="cg_reliab" rows="3" style="width:100%"></textarea></label>
+<label>إدارة الاختبار بوفاء والتسهيلات<textarea id="cg_accom" rows="3" style="width:100%" placeholder="ظروف موحدة، تسهيلات لذوي الاحتياجات، غياب وإعادة..."></textarea></label>
+<label>مصادر أخرى وتواصل أصحاب المصلحة<textarea id="cg_stake" rows="3" style="width:100%" placeholder="استبيانات، ملاحظات صفية، خطة تواصل مع أولياء الأمور..."></textarea></label>
+</div>
+<div class="row" style="margin-top:12px"><button id="cg_state_save">💾 حفظ كل حقول كوجنيا</button><span id="cg_state_msg" style="color:var(--ac);font-weight:700"></span></div></div>
+
 </div>
 <div id="t5" class="tp hide">
 <div class="box"><h3>🤖 مساعد المعلم</h3>
@@ -443,7 +484,7 @@ OpenRouter (مجاني)|OpenRouter (free)
 مهارات حياتية|Life skills
 لغتي|Arabic (Lughati)
 الدرجة الكلية|Total score
-🏅 تقرير كوجنيا — النمو في التعلم (معايير 24، 25، 26، 30، 31)|🏅 Cognia report — growth in learning (Standards 24, 25, 26, 30, 31)
+🏅 تقرير كوجنيا — النمو في التعلم (معايير 24–31)|🏅 Cognia report — growth in learning (Standards 24, 25, 26, 30, 31)
 أدلة جاهزة للاعتماد من بياناتك الحالية: ربط بالمعايير، نمو قبل/بعد، اتجاهات، مقارنة فصول، فجوات، خطة تدخل، بحث إجرائي، وتقييم متوازن. البيانات تبقى على جهازك.|Accreditation-ready evidence from your current data: standards mapping, before/after growth, trends, class comparison, gaps, intervention plan, action research and balanced assessment. Your data stays on your device.
 📌 حفظ البيانات الحالية كخط أساس (قبل)|📌 Save current data as baseline (before)
 📄 تصدير أدلة كوجنيا PDF|📄 Export Cognia evidence PDF
@@ -508,6 +549,20 @@ OpenRouter (مجاني)|OpenRouter (free)
 التدخل|Intervention
 مؤشر النجاح|Success indicator
 البحث الإجرائي (معيار 25)|Action research (Standard 25)
+✍ مولد سردية كوجنيا (عربي / English)|✍ Cognia narrative generator (Arabic / English)
+سردية جاهزة بصيغة الوورك بوك من بياناتك الحالية: نتائج ونمو وفجوات وأسباب جذرية ونظرية عمل وتدخل وأدلة المعايير 24–31. راجعها وعدّل ما بين [ ] قبل الاعتماد، فالأسباب الجذرية تحتاج دليلاً من المدرسة لا من الدرجات وحدها.|A workbook-style narrative from your current data: results, growth, gaps, root causes, theory of action, intervention and Standards 24–31 evidence. Review and edit the [ ] placeholders before approving; root causes need school evidence, not grades alone.
+الأسباب الجذرية المحتملة (قابلة للتعديل)|Possible root causes (editable)
+مثال: ضعف مهارات أساسية سابقة، تفاوت ممارسات التدريس، غياب متكرر... [أضف الدليل]|e.g. weak prior foundational skills, inconsistent teaching practice, repeated absence... [add evidence]
+نظرية العمل (قابلة للتعديل)|Theory of action (editable)
+إذا ... فإن ... لأن ... وسنعرف النجاح عندما ...|If ... then ... because ... and we will know it worked when ...
+✍ توليد السردية بالعربية|✍ Generate narrative in Arabic
+📋 نسخ السردية|📋 Copy narrative
+⬇ تصدير Word|⬇ Export Word
+اضغط توليد السردية بعد تحميل البيانات، ثم عدّل النص هنا مباشرة قبل النسخ أو التصدير.|Click generate after loading data, then edit the text here directly before copying or exporting.
+سردية كوجنيا — النمو في التعلم|Cognia narrative — Growth in learning
+✅ وُلدت السردية — راجع ما بين [ ] وعدّله|✅ Narrative generated — review and edit the [ ] placeholders
+✅ نُسخت السردية|✅ Narrative copied
+ولّد السردية أولاً.|Generate the narrative first.
 الأدوات|Tools
 الكل|All
 درجة / مكون|Score / component
@@ -1043,7 +1098,7 @@ function compDetail(){
 
 $('#ksel').onchange=compDetail;
 
-// ---------- تقرير كوجنيا Cognia (24,25,26,30,31) ----------
+// ---------- تقرير كوجنيا Cognia (24-31 + EC + snapshots) ----------
 const CG_FORM=['homework','quiz','attendance','participation','project','practical','oral'];
 const CG_SUM=['monthly','midterm','final','subject','total'];
 const cgType=s=>(D.comp||{})[s]||compOf(s);
@@ -1064,12 +1119,7 @@ function cgData(){
  const weakCls=[...cls].sort((a,b)=>a.m-b.m).slice(0,3);
  const weakStu=rows.filter(r=>r.t<SUP).sort((a,b)=>a.t-b.t).slice(0,10);
  return{rows,subs,form,summ,fAvg,sAvg,cls,base,cur,growth,weakSubs,weakCls,weakStu,overall:st(rows)}}
-function cgMapRows(g){return [
- ['24','استخدام البيانات من مصادر متنوعة في القرار',`${g.rows.length} طالب، ${g.subs.length} مكون، ${g.cls.length} فصل؛ متوسط عام ${f(g.overall.m)}% ونسبة نجاح ${f(g.overall.ps)}%`],
- ['25','البحث الإجرائي للمعلمين','قالب بحث إجرائي مرفق بسؤال وفرضية وأدوات ونتائج، مبني على الفجوات أدناه'],
- ['26','تقييم البرامج والظروف لتحسين التدريس',`أضعف مكون: ${g.weakSubs[0]?esc(g.weakSubs[0].s)+' ('+f(g.weakSubs[0].m)+'%)':'—'}؛ أضعف فصل: ${g.weakCls[0]?esc(g.weakCls[0].c)+' ('+f(g.weakCls[0].m)+'%)':'—'}`],
- ['30','نظام تقييم متوازن: من أجل التعلم وللتعلم',`تكويني ${g.form.length} مكون بمتوسط ${g.fAvg==null?'—':f(g.fAvg)+'%'}؛ ختامي ${g.summ.length} مكون بمتوسط ${g.sAvg==null?'—':f(g.sAvg)+'%'}`],
- ['31','نمو أكاديمي بتقييمات صادقة وموثوقة',g.base?`مقارنة بخط أساس ${g.base.date}: المتوسط ${f(g.base.overall)}% ← ${f(g.cur.overall)}% (${g.cur.overall>=g.base.overall?'+':''}${f(g.cur.overall-g.base.overall)})`:'احفظ خط أساس الآن ثم أعد القياس بعد التدخل لإثبات النمو قبل/بعد']]}
+function cgMapRows(g){return cgStdEvidence(g,LANG==='en'?'en':'ar')}
 function cogniaTab(){
  if(!D||!$('#cgcards'))return;const g=cgData();
  $('#cgcards').innerHTML=[['المتوسط العام',f(g.overall.m)+'%',C[0]],['نسبة النجاح',f(g.overall.ps)+'%',C[4]],
@@ -1098,10 +1148,13 @@ function cogniaTab(){
  setIf('#cg_action',`حصص دعم ومراجعة مركزة في ${g.weakSubs[0]?g.weakSubs[0].s:'المكون الأضعف'}، واجبات قصيرة وكويزات تكوينية أسبوعية، ومتابعة فردية للطلاب الأضعف`);
  setIf('#cg_kpi',`رفع متوسط ${g.weakSubs[0]?g.weakSubs[0].s:'المكون الأضعف'} وخفض عدد من يحتاجون دعم، ثم إعادة القياس ومقارنته بخط الأساس`);
  setIf('#cg_q',`كيف يؤثر الدعم المركز في ${g.weakSubs[0]?g.weakSubs[0].s:'المكون الأضعف'} في تحصيل الطلاب الذين يحتاجون دعماً؟`);
+ setIf('#cg_root',`[تحقق من: مهارات أساسية سابقة في ${g.weakSubs[0]?g.weakSubs[0].s:'المكون الأضعف'}، تفاوت ممارسات التدريس والتقييم بين الفصول، الحضور والمتابعة المنزلية — أضف دليلاً من الملاحظة والاستبيانات قبل الاعتماد]`);
+ setIf('#cg_theory',`إذا ركزنا الدعم التكويني والمتابعة الفردية على ${g.weakSubs[0]?g.weakSubs[0].s:'المكون الأضعف'} والطلاب تحت حد الدعم، فإن التحصيل سيرتفع وتضيق الفجوة، لأن التدخل يعالج المهارة الأضعف مباشرة ويُقاس أثره بإعادة التقييم مقابل خط الأساس.`);
+ cgRenderExtra(g);
 }
 const cgVal=id=>{const e=$(id);return e?e.value.trim():''};
 function cogniaHTML(){const g=cgData();
- return `<div class="rp">${head('تقرير أدلة كوجنيا Cognia','النمو في التعلم — معايير 24، 25، 26، 30، 31')}<div class="rb">`+
+ return `<div class="rp">${head('تقرير أدلة كوجنيا Cognia','النمو في التعلم — معايير 24–31')}<div class="rb">`+
  rcards([['المتوسط',f(g.overall.m)+'%',C[0]],['النجاح',f(g.overall.ps)+'%',C[4]],['تكويني',g.fAvg==null?'—':f(g.fAvg)+'%',C[3]],['ختامي',g.sAvg==null?'—':f(g.sAvg)+'%',C[1]],['يحتاجون دعم',g.weakStu.length,C[2]]])+
  `<h2>ربط المعايير بالأدلة</h2><table><tr><th>المعيار</th><th>المطلب</th><th>الدليل</th></tr>${cgMapRows(g).map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</table>`+
  `<h2>النمو قبل / بعد</h2><table><tr><th>المكون</th><th>قبل %</th><th>بعد %</th><th>النمو</th></tr>${g.growth.map(x=>`<tr><td>${esc(x.s)}</td><td>${x.before==null?'—':f(x.before)}</td><td>${f(x.after)}</td><td>${x.delta==null?'—':(x.delta>=0?'+':'')+f(x.delta)}</td></tr>`).join('')}</table>`+
@@ -1109,9 +1162,18 @@ function cogniaHTML(){const g=cgData();
  `<h2>الفجوات وخطة التدخل</h2><p>أضعف المكونات: ${g.weakSubs.map(x=>esc(x.s)+' ('+f(x.m)+'%)').join('، ')}</p>`+
  `<table><tr><th>البند</th><th>التفاصيل</th></tr>${[['الفئة المستهدفة','#cg_target'],['التدخل','#cg_action'],['المسؤول والمدة','#cg_owner'],['مؤشر النجاح','#cg_kpi']].map(([l,id])=>`<tr><td>${l}</td><td>${esc(cgVal(id))||'—'}</td></tr>`).join('')}</table>`+
  `<h2>البحث الإجرائي (معيار 25)</h2><table><tr><th>البند</th><th>التفاصيل</th></tr>${[['سؤال البحث','#cg_q'],['الفرضية','#cg_hyp'],['الأدوات والبيانات','#cg_tools'],['النتائج والقرار','#cg_result']].map(([l,id])=>`<tr><td>${l}</td><td>${esc(cgVal(id))||'—'}</td></tr>`).join('')}</table>`+
- foot()+'</div></div>'}
+ cgExtraHTML(g)+foot()+'</div></div>'}
 $('#cgbase').onclick=()=>{const g=cgData();try{localStorage.setItem('cognia_baseline',JSON.stringify(g.cur))}catch(e){}
  $('#cgmsg').textContent='✅ حُفظ خط الأساس بتاريخ '+g.cur.date;cogniaTab()};
+
+$('#cg_snap_save').onclick=()=>{if(!D)return;const g=cgData(),a=cgSnapshots();
+ const label=cgVal('#cg_snap_label')||('لقطة '+(a.length+1)+' — '+g.cur.date);
+ a.push({label,date:g.cur.date,overall:+f(g.cur.overall),n:g.cur.n,subs:g.cur.subs,cls:g.cur.cls,subgroups:cgSubStats(g.rows)});
+ cgSaveStore('cognia_snapshots',a);$('#cg_snap_msg').textContent='✅ حُفظت لقطة: '+label;cogniaTab()};
+$('#cg_snap_clear').onclick=()=>{cgSaveStore('cognia_snapshots',[]);$('#cg_snap_msg').textContent='🗑 مُسحت اللقطات';cogniaTab()};
+$('#cg_state_save').onclick=()=>{cgSaveStore('cognia_workbook_state',cgCollectState());cgSelfAvg();
+ $('#cg_state_msg').textContent='✅ حُفظت حقول كوجنيا على جهازك'};
+document.addEventListener('input',e=>{if(e.target.id&&e.target.id.startsWith('cg')){cgSaveStore('cognia_workbook_state',cgCollectState());cgSelfAvg()}});
 $('#cgpdf').onclick=()=>pdf([cogniaHTML()],'تقرير-كوجنيا.pdf');
 $('#cgxls').onclick=()=>{const g=cgData(),wb=XLSX.utils.book_new();
  const add=(name,aoa)=>XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(aoa),name);
@@ -1120,7 +1182,218 @@ $('#cgxls').onclick=()=>{const g=cgData(),wb=XLSX.utils.book_new();
  add(tr('الفصول'),[['الفصل','الطلاب','المتوسط %','النجاح %','يحتاجون دعم'].map(tr),...g.cls.map(x=>[x.c,x.n,+f(x.m),+f(x.ps),x.weak])]);
  add(tr('الفجوات'),[['أضعف المكونات','المتوسط %','النجاح %'].map(tr),...g.weakSubs.map(x=>[tr(x.s),+f(x.m),+f(x.pass)]),[],['طالب يحتاج دعم','الفصل','النسبة %'].map(tr),...g.weakStu.map(r=>[r.name,r.cls,+f(r.t)])]);
  add(tr('التدخل والبحث'),[['البند','التفاصيل'].map(tr),...[['الفئة المستهدفة','#cg_target'],['التدخل','#cg_action'],['المسؤول والمدة','#cg_owner'],['مؤشر النجاح','#cg_kpi'],['سؤال البحث','#cg_q'],['الفرضية','#cg_hyp'],['الأدوات','#cg_tools'],['النتائج والقرار','#cg_result']].map(([l,id])=>[tr(l),LANG==='en'?tr(cgVal(id)):cgVal(id)])]);
+ const st=cgCollectState(),snaps=cgSnapshots();
+ add('Snapshots',[['اللقطة','التاريخ','الطلاب','المتوسط %'].map(tr),...snaps.map(x=>[x.label,x.date,x.n,x.overall])]);
+ add('Subgroups',[['البعد','الفئة','الطلاب','المتوسط %','النجاح %','يحتاجون دعم'].map(tr),...cgSubStats(g.rows).map(x=>[tr(x.dim),x.name,x.n,+f(x.m),+f(x.ps),x.weak])]);
+ add('EC1-EC4',[['الحزمة','المطلب','الدرجة','الأدلة'].map(tr),...CG_EC.map(([k,t])=>[k,tr(t),(st[k]||{}).r||'',(st[k]||{}).e||''])]);
+ add('Self-assessment',[['المعيار','المطلب','الدرجة','المبرر والأدلة'].map(tr),...[24,25,26,27,28,29,30,31].map(n=>[n,tr(CG_STD_T[n]),(st['S'+n]||{}).r||'',(st['S'+n]||{}).e||''])]);
+ add('Sources',[['البند','التفاصيل'].map(tr),...[['المصادر',st.cg_src],['التنظيف',st.cg_clean],['الصدق',st.cg_valid],['الثبات',st.cg_reliab],['التسهيلات',st.cg_accom],['أصحاب المصلحة',st.cg_stake],['معيار 27',st.cg27],['معيار 28',st.cg28],['معيار 29',st.cg29],['متابعة 29',st.cg29f]].map(([l,v])=>[tr(l),v||''])]);
  XLSX.writeFile(wb,LANG==='en'?'cognia-evidence.xlsx':'أدلة-كوجنيا.xlsx')};
+
+
+// ---------- كوجنيا: لقطات، فئات، EC، تقييم ذاتي، سجل مصادر ----------
+const CG_EC=[['EC1','جودة التقييم ومواءمته وصدقه وثباته'],['EC2','إدارة الاختبار بوفاء والتسهيلات'],['EC3','نتائج التعلم وفجوات الفئات الفرعية واتجاهاتها'],['EC4','الأداء والنمو عبر سنوات ومقاييس متعددة']];
+const CG_STD_T={24:'استخدام البيانات في القرار',25:'البحث الإجرائي',26:'تقييم البرامج',27:'احتياجات المتعلمين والتدخلات',28:'أهداف الطلاب',29:'التعلم المهني',30:'التقييم المتوازن',31:'النمو الأكاديمي'};
+const cgStore=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||'null')??d}catch(e){return d}};
+const cgSaveStore=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+function cgSubStats(rows){
+ const grp=(name,rs)=>({name,n:rs.length,m:rs.length?avg(rs.map(r=>r.t)):0,ps:rs.length?rs.filter(r=>r.t>=PASS).length/rs.length*100:0,weak:rs.filter(r=>r.t<SUP).length});
+ const out=[];
+ [...new Set(rows.map(r=>r.cls))].forEach(c=>out.push({dim:'الفصل',...grp(c,rows.filter(r=>r.cls===c))}));
+ [['ممتاز',r=>r.t>=BAND[0]],['جيد جداً',r=>r.t>=BAND[1]&&r.t<BAND[0]],['جيد',r=>r.t>=BAND[2]&&r.t<BAND[1]],['مقبول',r=>r.t>=PASS&&r.t<BAND[2]],['دون النجاح',r=>r.t<PASS]]
+  .forEach(([n,fn])=>{const rs=rows.filter(fn);if(rs.length)out.push({dim:'مستوى الأداء',...grp(n,rs)})});
+ out.push({dim:'حالة الدعم',...grp('يحتاجون دعم',rows.filter(r=>r.t<SUP))});
+ out.push({dim:'حالة الدعم',...grp('لا يحتاجون دعم',rows.filter(r=>r.t>=SUP))});
+ cgVal('#cg_subgroups').split('\n').map(x=>x.trim()).filter(Boolean).forEach(line=>{
+  const [name,list]=line.split('=');if(!name||!list)return;
+  const names=list.split(/[,،]/).map(x=>x.trim()).filter(Boolean);
+  const rs=rows.filter(r=>names.some(n=>r.name.includes(n)||n.includes(r.name)));
+  out.push({dim:'فئة مخصصة',...grp(name.trim(),rs)})});
+ return out}
+function cgSnapshots(){return cgStore('cognia_snapshots',[])}
+function cgRenderExtra(g){
+ // snapshots
+ const snaps=cgSnapshots();
+ const tbl=$('#cg_snaps');
+ if(tbl)tbl.innerHTML=snaps.length?'<table><tr><th>اللقطة</th><th>التاريخ</th><th>الطلاب</th><th>المتوسط %</th><th>مقابل أول لقطة</th><th>مقابل السابقة</th><th></th></tr>'+
+  snaps.map((x,i)=>`<tr><td style="text-align:right"><b>${esc(x.label)}</b></td><td>${x.date}</td><td>${x.n}</td><td><b>${f(x.overall)}</b></td><td>${i?(x.overall>=snaps[0].overall?'+':'')+f(x.overall-snaps[0].overall):'—'}</td><td>${i?(x.overall>=snaps[i-1].overall?'+':'')+f(x.overall-snaps[i-1].overall):'—'}</td><td><button data-snapdel="${i}">🗑</button></td></tr>`).join('')+'</table>'+
+  (snaps.length>1?`<p>النمو الطولي: ${f(snaps[0].overall)}% ← ${f(snaps[snaps.length-1].overall)}% (${snaps[snaps.length-1].overall>=snaps[0].overall?'+':''}${f(snaps[snaps.length-1].overall-snaps[0].overall)} نقطة عبر ${snaps.length} لقطات). قارن نفس الفئة/الفصل عبر اللقطات لعرض نمو cohort.</p>`:'')
+  :'<p style="color:var(--mut)">لا لقطات محفوظة بعد. احفظ لقطة الآن، ثم لقطة بعد التدخل أو في الفصل/السنة التالية بنفس الأدوات.</p>';
+ document.querySelectorAll('[data-snapdel]').forEach(b=>b.onclick=()=>{const a=cgSnapshots();a.splice(+b.dataset.snapdel,1);cgSaveStore('cognia_snapshots',a);cogniaTab()});
+ if($('#cg3'))mk('cg3',{type:'line',data:{labels:snaps.map(x=>x.label),datasets:[{label:tr('المتوسط %'),data:snaps.map(x=>x.overall),borderColor:C[0],backgroundColor:C[0],tension:.3,fill:false}]},options:yOpt});
+ // subgroups + gap trend
+ const subs=cgSubStats(g.rows);
+ const dims=[...new Set(subs.map(x=>x.dim))];
+ const gapOf=(list,dim)=>{const a=list.filter(x=>x.dim===dim&&x.n>0);return a.length>1?Math.max(...a.map(x=>x.m))-Math.min(...a.map(x=>x.m)):null};
+ const first=snaps[0],last=snaps[snaps.length-1];
+ if($('#cg_sub_table'))$('#cg_sub_table').innerHTML=dims.map(dim=>{
+  const gap=gapOf(subs,dim);
+  let trend='';
+  if(first&&last&&first!==last&&first.subgroups&&last.subgroups){
+   const g0=gapOf(first.subgroups,dim),g1=gapOf(last.subgroups,dim);
+   if(g0!=null&&g1!=null)trend=` — فجوة أول لقطة ${f(g0)} ← آخر لقطة ${f(g1)} (${g1<g0?'تضيق ✅':g1>g0?'تتسع ⚠':'ثابتة'})`}
+  return `<h3>${dim} — الفجوة ${gap==null?'—':f(gap)+' نقطة'}${trend}</h3><table><tr><th>الفئة</th><th>الطلاب</th><th>المتوسط %</th><th>النجاح %</th><th>يحتاجون دعم</th></tr>`+
+   subs.filter(x=>x.dim===dim).map(x=>`<tr><td style="text-align:right"><b>${esc(x.name)}</b></td><td>${x.n}</td><td>${f(x.m)}</td><td>${f(x.ps)}</td><td>${x.weak}</td></tr>`).join('')+'</table>'}).join('');
+ // EC + self tables (build once, preserve values)
+ const state=cgStore('cognia_workbook_state',{});
+ const rating=(id,val)=>`<select id="${id}"><option value="">—</option>${[1,2,3,4].map(n=>`<option ${+val===n?'selected':''}>${n}</option>`).join('')}</select>`;
+ if($('#cg_ec')&&!$('#cg_ec').dataset.built){$('#cg_ec').dataset.built=1;
+  $('#cg_ec').innerHTML='<table><tr><th>الحزمة</th><th style="text-align:right">المطلب</th><th>الدرجة</th><th style="text-align:right">الأدلة والتعليقات</th></tr>'+
+  CG_EC.map(([k,t])=>`<tr><td><b>${k}</b></td><td style="text-align:right">${t}</td><td>${rating('cg_'+k.toLowerCase()+'_r',(state[k]||{}).r)}</td><td><textarea id="cg_${k.toLowerCase()}_e" rows="2" style="width:100%">${esc((state[k]||{}).e||'')}</textarea></td></tr>`).join('')+'</table>'}
+ if($('#cg_self')&&!$('#cg_self').dataset.built){$('#cg_self').dataset.built=1;
+  $('#cg_self').innerHTML='<table><tr><th>المعيار</th><th style="text-align:right">المطلب</th><th>الدرجة</th><th style="text-align:right">المبرر والأدلة</th></tr>'+
+  [24,25,26,27,28,29,30,31].map(n=>`<tr><td><b>${n}</b></td><td style="text-align:right">${CG_STD_T[n]}</td><td>${rating('cg_self_'+n+'_r',(state['S'+n]||{}).r)}</td><td><textarea id="cg_self_${n}_e" rows="2" style="width:100%">${esc((state['S'+n]||{}).e||'')}</textarea></td></tr>`).join('')+'</table>'}
+ cgSelfAvg();
+ const setIf=(id,v)=>{const e=$(id);if(!e)return;if(!e.value||e.value===e.__auto)e.value=v;e.__auto=v};
+ setIf('#cg27',`${g.weakStu.length} طالب تحت حد الدعم (${SUP}%)؛ التدخل: ${cgVal('#cg_action')||'دعم مركز في المكون الأضعف'}؛ الفئة: ${cgVal('#cg_target')}`);
+ setIf('#cg29',`تعلم مهني في تدريس وتقييم ${g.weakSubs[0]?g.weakSubs[0].s:'المكون الأضعف'} وتحليل بيانات الفئات الفرعية، مرتبط باحتياجات الطلاب تحت حد الدعم.`);
+}
+function cgSelfAvg(){const vals=[24,25,26,27,28,29,30,31].map(n=>+cgVal('#cg_self_'+n+'_r')).filter(Boolean);
+ const e=$('#cg_self_avg');if(e)e.textContent=vals.length?`متوسط التقييم الذاتي: ${f(avg(vals))} من 4 (${vals.length} من 8 معايير مقيمة)`:'لم تُقيّم المعايير بعد.'}
+function cgCollectState(){const st={};
+ CG_EC.forEach(([k])=>st[k]={r:cgVal('#cg_'+k.toLowerCase()+'_r'),e:cgVal('#cg_'+k.toLowerCase()+'_e')});
+ [24,25,26,27,28,29,30,31].forEach(n=>st['S'+n]={r:cgVal('#cg_self_'+n+'_r'),e:cgVal('#cg_self_'+n+'_e')});
+ ['cg27','cg28','cg29','cg29f','cg_src','cg_clean','cg_valid','cg_reliab','cg_accom','cg_stake','cg_subgroups'].forEach(id=>st[id]=cgVal('#'+id));
+ return st}
+function cgRestoreState(){const st=cgStore('cognia_workbook_state',{});
+ ['cg27','cg28','cg29','cg29f','cg_src','cg_clean','cg_valid','cg_reliab','cg_accom','cg_stake','cg_subgroups'].forEach(id=>{
+  const e=document.getElementById(id);if(e&&st[id]&&!e.value)e.value=st[id]})}
+function cgExtraHTML(g){const st=cgCollectState(),snaps=cgSnapshots(),subs=cgSubStats(g.rows);
+ const row=(a,b,c)=>`<tr><td>${a}</td><td>${esc(b)||'—'}</td><td>${esc(c)||'—'}</td></tr>`;
+ return `<h2>لقطات طولية</h2>`+(snaps.length?`<table><tr><th>اللقطة</th><th>التاريخ</th><th>المتوسط %</th></tr>${snaps.map(x=>`<tr><td>${esc(x.label)}</td><td>${x.date}</td><td>${f(x.overall)}</td></tr>`).join('')}</table>`:'<p>لا لقطات محفوظة.</p>')+
+ `<h2>الفئات الفرعية والفجوات</h2><table><tr><th>البعد</th><th>الفئة</th><th>الطلاب</th><th>المتوسط %</th><th>النجاح %</th></tr>${subs.map(x=>`<tr><td>${x.dim}</td><td>${esc(x.name)}</td><td>${x.n}</td><td>${f(x.m)}</td><td>${f(x.ps)}</td></tr>`).join('')}</table>`+
+ `<h2>معايير 27–29</h2><table><tr><th>المعيار</th><th>الأدلة</th><th></th></tr>${row('27',st.cg27,'')}${row('28',st.cg28,'')}${row('29',st.cg29,st.cg29f)}</table>`+
+ `<h2>حزمة التقييم EC1–EC4</h2><table><tr><th>الحزمة</th><th>الدرجة</th><th>الأدلة</th></tr>${CG_EC.map(([k,t])=>row(k+' — '+t,(st[k]||{}).r,(st[k]||{}).e)).join('')}</table>`+
+ `<h2>التقييم الذاتي 24–31</h2><table><tr><th>المعيار</th><th>الدرجة</th><th>المبرر والأدلة</th></tr>${[24,25,26,27,28,29,30,31].map(n=>row(n+' — '+CG_STD_T[n],(st['S'+n]||{}).r,(st['S'+n]||{}).e)).join('')}</table>`+
+ `<h2>سجل المصادر والصدق والثبات</h2><table><tr><th>البند</th><th>التفاصيل</th><th></th></tr>${[['المصادر',st.cg_src],['التنظيف والجودة',st.cg_clean],['الصدق',st.cg_valid],['الثبات',st.cg_reliab],['الإدارة والتسهيلات',st.cg_accom],['مصادر أخرى وأصحاب المصلحة',st.cg_stake]].map(([l,v])=>row(l,v,'')).join('')}</table>`}
+
+cgRestoreState();
+// ---------- مولد سردية كوجنيا (عربي / English) ----------
+let CG_NARR_LANG='ar';
+const cgName=(s,lang)=>{if(lang!=='en')return s;let out=EN[s]||trText(String(s));
+ for(const [a,b] of [['اختبار منتصف الفصل','Midterm test'],['اختبار شهري','Monthly test'],['الاختبار النهائي','Final exam'],['منتصف الفصل','Midterm'],['واجب','Homework'],['كويز','Quiz'],['حضور','Attendance'],['مشاركة','Participation'],['مشروع','Project'],['عملي','Practical'],['شفهي','Oral'],['اختبار','Test'],['نهائي','Final'],['شهري','Monthly']])
+  out=out.split(a).join(b);return out};
+const cgField=(id,lang,autoEn)=>{let v=cgVal(id);if(!v)return lang==='en'?autoEn:'[أكمل هنا]';
+ if(lang==='en'&&/[\u0600-\u06FF]/.test(v)){const t=trText(v);return /[\u0600-\u06FF]/.test(t)?autoEn+' [translate/edit: '+v+']':t}return v};
+function cgStdEvidence(g,lang){
+ const en=lang==='en',ws=g.weakSubs[0],wc=g.weakCls[0];
+ const ev={
+ 24:en?`Decisions use ${g.rows.length} students, ${g.subs.length} components and ${g.cls.length} classes; overall average ${f(g.overall.m)}%, pass rate ${f(g.overall.ps)}%.`:`قرارات مبنية على ${g.rows.length} طالب و${g.subs.length} مكون و${g.cls.length} فصل؛ متوسط عام ${f(g.overall.m)}% ونسبة نجاح ${f(g.overall.ps)}%.`,
+ 25:en?`Action research question: ${cgField('#cg_q',lang,'[state the research question]')}`:`سؤال البحث الإجرائي: ${cgVal('#cg_q')||'[اكتب سؤال البحث]'}`,
+ 26:en?`Weakest component ${ws?cgName(ws.s,lang)+' ('+f(ws.m)+'%)':'—'} and weakest class ${wc?wc.c+' ('+f(wc.m)+'%)':'—'} drive program review and support priorities.`:`أضعف مكون ${ws?ws.s+' ('+f(ws.m)+'%)':'—'} وأضعف فصل ${wc?wc.c+' ('+f(wc.m)+'%)':'—'} يوجّهان مراجعة البرنامج وأولويات الدعم.`,
+ 27:en?`${g.weakStu.length} students are below the support threshold (${SUP}%); target group: ${cgField('#cg_target',lang,'[define the target group]')}`:`${g.weakStu.length} طالب تحت حد الدعم (${SUP}%)؛ الفئة المستهدفة: ${cgVal('#cg_target')||'[حدد الفئة المستهدفة]'}`,
+ 28:en?'[Add evidence: how students set, track and reflect on individual learning goals, with samples/portfolios.]':'[أضف دليلاً: كيف يضع الطلاب أهداف تعلم فردية ويتابعونها ويراجعونها، مع عينات أو ملفات إنجاز.]',
+ 29:en?`[Add evidence: professional learning aligned to ${ws?cgName(ws.s,lang):'the weakest component'} and to the needs of students below the support threshold, with follow-up in classrooms.]`:`[أضف دليلاً: تعلم مهني مرتبط بـ${ws?ws.s:'المكون الأضعف'} وباحتياجات الطلاب تحت حد الدعم، مع متابعة داخل الفصول.]`,
+ 30:en?`Balanced assessment: ${g.form.length} formative components averaging ${g.fAvg==null?'—':f(g.fAvg)+'%'}, ${g.summ.length} summative averaging ${g.sAvg==null?'—':f(g.sAvg)+'%'}.`:`تقييم متوازن: ${g.form.length} مكون تكويني بمتوسط ${g.fAvg==null?'—':f(g.fAvg)+'%'}، و${g.summ.length} مكون ختامي بمتوسط ${g.sAvg==null?'—':f(g.sAvg)+'%'} .`,
+ 31:g.base?(en?`Growth vs baseline ${g.base.date}: average ${f(g.base.overall)}% → ${f(g.cur.overall)}% (${g.cur.overall>=g.base.overall?'+':''}${f(g.cur.overall-g.base.overall)} points); re-measure after the intervention with the same measures.`:`نمو مقابل خط أساس ${g.base.date}: المتوسط ${f(g.base.overall)}% ← ${f(g.cur.overall)}% (${g.cur.overall>=g.base.overall?'+':''}${f(g.cur.overall-g.base.overall)} نقطة)؛ ويُعاد القياس بعد التدخل بنفس الأدوات.`):(en?'No saved baseline yet: save the current data as a baseline now, then re-measure after the intervention with the same valid, reliable measures to demonstrate growth.':'لا يوجد خط أساس محفوظ بعد: احفظ البيانات الحالية كخط أساس الآن، ثم أعد القياس بعد التدخل بنفس الأدوات الصادقة والموثوقة لإثبات النمو.')};
+ const titles=en?{24:'Leaders use data from multiple sources',25:'Action research',26:'Program evaluation',27:'Learner needs and interventions',28:'Student goal-setting',29:'Professional learning',30:'Balanced assessment',31:'Academic growth'}:
+  {24:'استخدام البيانات من مصادر متنوعة',25:'البحث الإجرائي',26:'تقييم البرامج',27:'احتياجات المتعلمين والتدخلات',28:'أهداف الطلاب',29:'التعلم المهني',30:'التقييم المتوازن',31:'النمو الأكاديمي'};
+ return [24,25,26,27,28,29,30,31].map(n=>[n,titles[n],ev[n]])}
+function cgNarrative(lang){
+ const g=cgData(),en=lang==='en',scope=$('#fc').value;
+ const strong=[...g.subs].sort((a,b)=>b.m-a.m)[0],ws=g.weakSubs[0];
+ const clsSorted=[...g.cls].sort((a,b)=>b.m-a.m),bestCls=clsSorted[0],weakCls=clsSorted[clsSorted.length-1];
+ const clsGap=bestCls&&weakCls?bestCls.m-weakCls.m:0;
+ const supPct=g.rows.length?g.weakStu.length/g.rows.length*100:0;
+ const bands=[g.rows.filter(r=>r.t>=BAND[0]).length,g.rows.filter(r=>r.t>=BAND[1]&&r.t<BAND[0]).length,
+  g.rows.filter(r=>r.t>=BAND[2]&&r.t<BAND[1]).length,g.rows.filter(r=>r.t>=PASS&&r.t<BAND[2]).length,g.rows.filter(r=>r.t<PASS).length];
+ const deltas=g.growth.filter(x=>x.delta!=null).sort((a,b)=>b.delta-a.delta);
+ const growthTxt=deltas.length?deltas.map(x=>`${cgName(x.s,lang)} ${x.delta>=0?'+':''}${f(x.delta)}`).join(en?', ':'، '):(en?'not available yet':'غير متاح بعد');
+ const root=cgField('#cg_root',lang,`[Verify: prior foundational skills in ${ws?cgName(ws.s,lang):'the weakest component'}, variation in teaching and assessment practice across classes, attendance and home follow-up — add evidence from observation and surveys before approving]`);
+ const theory=cgField('#cg_theory',lang,`If we focus formative support and individual follow-up on ${ws?cgName(ws.s,lang):'the weakest component'} and on students below the support threshold, achievement will rise and the gap will narrow, because the intervention targets the weakest skill directly and its impact is re-measured against the baseline.`);
+ const std=cgStdEvidence(g,lang).map(r=>`- ${en?'Standard':'المعيار'} ${r[0]} (${r[1]}): ${r[2]}`).join('\n');
+ if(en)return `Cognia Narrative — Growth in Learning (Standards 24–31)
+Scope: ${scope==='all'?'all classes':'class '+scope} — ${g.rows.length} students, ${g.cls.length} classes, ${g.subs.length} assessment components. [Add: school name, term, assessment names and which are official/external.]
+
+1) Assessments and data sources
+This narrative analyses ${g.subs.map(x=>cgName(x.s,lang)).join(', ')}. Formative components (${g.form.length}) average ${g.fAvg==null?'—':f(g.fAvg)+'%'}, and summative components (${g.summ.length}) average ${g.sAvg==null?'—':f(g.sAvg)+'%'}, giving a balanced view of assessment for and of learning. [Add: validity/reliability of each measure, administration fidelity and accommodations.]
+
+2) Current results
+The overall average is ${f(g.overall.m)}% (median ${f(g.overall.md)}%, standard deviation ${f(g.overall.sd)}), with a pass rate of ${f(g.overall.ps)}%. Distribution: excellent ${bands[0]}, very good ${bands[1]}, good ${bands[2]}, acceptable ${bands[3]}, below pass ${bands[4]}. The strongest component is ${strong?cgName(strong.s,lang)+' ('+f(strong.m)+'%)':'—'}; the weakest is ${ws?cgName(ws.s,lang)+' ('+f(ws.m)+'%, pass '+f(ws.pass)+'%)':'—'}.
+
+3) Growth
+${g.base?`Compared with the saved baseline of ${g.base.date}, the average moved from ${f(g.base.overall)}% to ${f(g.cur.overall)}% (${g.cur.overall>=g.base.overall?'+':''}${f(g.cur.overall-g.base.overall)} points).`:'No baseline is saved yet, so growth is estimated only from formative to summative performance and must be confirmed by saving a baseline and re-measuring.'} Component change: ${growthTxt}.
+
+4) Gaps
+${g.weakStu.length} students (${f(supPct)}%) are below the support threshold of ${SUP}%. Weakest components: ${g.weakSubs.map(x=>cgName(x.s,lang)+' ('+f(x.m)+'%)').join(', ')}. Class averages range from ${weakCls?weakCls.c+' ('+f(weakCls.m)+'%)':'—'} to ${bestCls?bestCls.c+' ('+f(bestCls.m)+'%)':'—'}, a gap of ${f(clsGap)} points. ${(()=>{const ss=cgSubStats(g.rows).filter(x=>x.dim==='فئة مخصصة');return ss.length?'Custom subgroups: '+ss.map(x=>x.name+' ('+x.n+' students, '+f(x.m)+'%)').join(', ')+'.':'[Add custom subgroups — gender, nationality, support/gifted — in the subgroups section.]'})()}
+
+5) Root causes (to verify with school evidence)
+${root}
+Note: grades show where the gap is; they do not by themselves prove why. Confirm causes with classroom observation, student work, attendance and stakeholder feedback before finalising.
+
+6) Theory of action
+${theory}
+
+7) Intervention and monitoring
+Target group: ${cgField('#cg_target',lang,'[define the target group]')}
+Actions: ${cgField('#cg_action',lang,'[describe the intervention]')}
+Owner and duration: ${cgField('#cg_owner',lang,'[owner — duration]')}
+Success indicator: ${cgField('#cg_kpi',lang,'[measurable success indicator and re-measurement date]')}
+Action research: ${cgField('#cg_q',lang,'[research question]')} Hypothesis: ${cgField('#cg_hyp',lang,'[hypothesis]')} Tools: ${cgField('#cg_tools',lang,'[tools and data]')} Results/decision: ${cgField('#cg_result',lang,'[results and decision after re-measurement]')}
+
+8) Evidence by standard (24–31)
+${std}
+
+9) Outcome statements and priorities
+Priority 1: raise ${ws?cgName(ws.s,lang):'the weakest component'} and reduce the ${g.weakStu.length} students below the support threshold. Priority 2: narrow the ${f(clsGap)}-point class gap by sharing the practice of stronger classes. Priority 3: save a baseline, re-measure with the same measures, and report growth, readiness for the next level, and what was stopped because it did not work. [Add: communication plan for stakeholders.]`;
+ return `سردية كوجنيا — النمو في التعلم (معايير 24–31)
+النطاق: ${scope==='all'?'كل الفصول':'الفصل '+scope} — ${g.rows.length} طالب، ${g.cls.length} فصل، ${g.subs.length} مكون تقييم. [أضف: اسم المدرسة، الفصل الدراسي، أسماء التقييمات وأيها رسمي أو خارجي.]
+
+1) التقييمات ومصادر البيانات
+تحلّل هذه السردية: ${g.subs.map(x=>x.s).join('، ')}. المكونات التكوينية (${g.form.length}) بمتوسط ${g.fAvg==null?'—':f(g.fAvg)+'%'}، والمكونات الختامية (${g.summ.length}) بمتوسط ${g.sAvg==null?'—':f(g.sAvg)+'%'}، بما يعطي صورة متوازنة للتقييم من أجل التعلم وللتعلم. [أضف: صدق وثبات كل أداة، وفاء إدارة الاختبار، والتسهيلات المقدمة.]
+
+2) النتائج الحالية
+المتوسط العام ${f(g.overall.m)}% (الوسيط ${f(g.overall.md)}%، الانحراف المعياري ${f(g.overall.sd)})، ونسبة النجاح ${f(g.overall.ps)}%. التوزيع: ممتاز ${bands[0]}، جيد جداً ${bands[1]}، جيد ${bands[2]}، مقبول ${bands[3]}، دون حد النجاح ${bands[4]}. أقوى مكون ${strong?strong.s+' ('+f(strong.m)+'%)':'—'}، وأضعف مكون ${ws?ws.s+' ('+f(ws.m)+'%، نجاح '+f(ws.pass)+'%)':'—'}.
+
+3) النمو
+${g.base?`مقارنة بخط الأساس المحفوظ بتاريخ ${g.base.date}، تحرك المتوسط من ${f(g.base.overall)}% إلى ${f(g.cur.overall)}% (${g.cur.overall>=g.base.overall?'+':''}${f(g.cur.overall-g.base.overall)} نقطة).`:'لا يوجد خط أساس محفوظ بعد، لذا النمو مقدّر فقط من التكويني إلى الختامي ويجب تأكيده بحفظ خط أساس وإعادة القياس.'} تغير المكونات: ${growthTxt}.
+
+4) الفجوات
+${g.weakStu.length} طالب (${f(supPct)}%) تحت حد الدعم ${SUP}%. أضعف المكونات: ${g.weakSubs.map(x=>x.s+' ('+f(x.m)+'%)').join('، ')}. متوسطات الفصول بين ${weakCls?weakCls.c+' ('+f(weakCls.m)+'%)':'—'} و${bestCls?bestCls.c+' ('+f(bestCls.m)+'%)':'—'}، بفجوة ${f(clsGap)} نقطة. ${(()=>{const ss=cgSubStats(g.rows).filter(x=>x.dim==='فئة مخصصة');return ss.length?'الفئات المخصصة: '+ss.map(x=>x.name+' ('+x.n+' طالب، '+f(x.m)+'%)').join('، ')+'.':'[أضف فئات مخصصة — جنس، جنسية، دعم/موهوبون — في قسم الفئات الفرعية لتظهر هنا.]'})()}
+
+5) الأسباب الجذرية (تُتحقق بأدلة من المدرسة)
+${root}
+ملحوظة: الدرجات تُظهر أين الفجوة، ولا تثبت وحدها لماذا. أكّد الأسباب بالملاحظة الصفية وأعمال الطلاب والحضور وملاحظات أصحاب المصلحة قبل الاعتماد النهائي.
+
+6) نظرية العمل
+${theory}
+
+7) التدخل والمتابعة
+الفئة المستهدفة: ${cgVal('#cg_target')||'[حدد الفئة المستهدفة]'}
+الإجراءات: ${cgVal('#cg_action')||'[صف التدخل]'}
+المسؤول والمدة: ${cgVal('#cg_owner')||'[المسؤول — المدة]'}
+مؤشر النجاح: ${cgVal('#cg_kpi')||'[مؤشر نجاح قابل للقياس وتاريخ إعادة القياس]'}
+البحث الإجرائي: ${cgVal('#cg_q')||'[سؤال البحث]'} الفرضية: ${cgVal('#cg_hyp')||'[الفرضية]'} الأدوات: ${cgVal('#cg_tools')||'[الأدوات والبيانات]'} النتائج والقرار: ${cgVal('#cg_result')||'[النتائج والقرار بعد إعادة القياس]'}
+
+8) الأدلة حسب المعيار (24–31)
+${std}
+
+9) عبارات النتائج والأولويات
+الأولوية الأولى: رفع ${ws?ws.s:'المكون الأضعف'} وخفض عدد الطلاب تحت حد الدعم (${g.weakStu.length}). الأولوية الثانية: تضييق فجوة الفصول (${f(clsGap)} نقطة) بمشاركة ممارسات الفصول الأقوى. الأولوية الثالثة: حفظ خط أساس وإعادة القياس بنفس الأدوات، والإبلاغ عن النمو والجاهزية للانتقال التالي وما توقف لعدم فعاليته. [أضف: خطة التواصل مع أصحاب المصلحة.]`}
+function cgGenNarrative(lang){
+ if(!D)return alert(tr('حمّل بيانات الدرجات أولاً.'));
+ CG_NARR_LANG=lang;const e=$('#cg_narrative');e.value=cgNarrative(lang);
+ e.dir=lang==='en'?'ltr':'rtl';e.style.textAlign=lang==='en'?'left':'right';
+ $('#cgnar_msg').textContent=tr('✅ وُلدت السردية — راجع ما بين [ ] وعدّله')}
+const cgNarrText=()=>{const v=$('#cg_narrative').value.trim();
+ if(!v){$('#cgnar_msg').textContent=tr('ولّد السردية أولاً.');return ''}
+ CG_NARR_LANG=(v.match(/[\u0600-\u06FF]/g)||[]).length>v.length/4?'ar':'en';return v};
+$('#cgnar_ar').onclick=()=>cgGenNarrative('ar');
+$('#cgnar_en').onclick=()=>cgGenNarrative('en');
+$('#cgnar_copy').onclick=async()=>{const v=cgNarrText();if(!v)return;
+ try{await navigator.clipboard.writeText(v)}catch(e){const t=$('#cg_narrative');t.select();document.execCommand('copy')}
+ $('#cgnar_msg').textContent=tr('✅ نُسخت السردية')};
+$('#cgnar_doc').onclick=()=>{const v=cgNarrText();if(!v)return;const en=CG_NARR_LANG==='en';
+ const body=v.split('\n').map(l=>{const s=l.trim();if(!s)return '';
+  return /^\d+\)/.test(s)||s.startsWith('Cognia Narrative')||s.startsWith('سردية كوجنيا')?`<h2>${esc(s)}</h2>`:`<p>${esc(s)}</p>`}).join('');
+ const html=`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>body{font-family:Cairo,Calibri,Arial,sans-serif;line-height:1.9;direction:${en?'ltr':'rtl'};text-align:${en?'left':'right'}}h2{color:#0e7c86;font-size:16pt}p{font-size:12pt}</style></head><body dir="${en?'ltr':'rtl'}">${body}</body></html>`;
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+html],{type:'application/msword'}));
+ a.download=en?'cognia-narrative.doc':'سردية-كوجنيا.doc';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+$('#cgnar_pdf').onclick=async()=>{const v=cgNarrText();if(!v)return;const en=CG_NARR_LANG==='en';
+ const body=v.split('\n').map(l=>{const s=l.trim();if(!s)return '';
+  return /^\d+\)/.test(s)?`<h2>${esc(s)}</h2>`:`<p style="line-height:1.9">${esc(s)}</p>`}).join('');
+ const html=`<div class="rp${en?' en':''}">${head(en?'Cognia narrative — Growth in learning':'سردية كوجنيا — النمو في التعلم',en?'Standards 24–31':'معايير 24–31')}<div class="rb" dir="${en?'ltr':'rtl'}" style="text-align:${en?'left':'right'}">${body}${foot()}</div></div>`;
+ const old=LANG;LANG=CG_NARR_LANG;try{await pdf([html],en?'cognia-narrative.pdf':'سردية-كوجنيا.pdf')}finally{LANG=old}};
 
 
 $('#drop').onclick=()=>$('#file').click();
